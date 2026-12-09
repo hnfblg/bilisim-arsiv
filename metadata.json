@@ -1,0 +1,6 @@
+{
+  "name": "BilişimArşiv — Dijital Öğretmen Arşivi",
+  "description": "MEB Bilişim Teknolojileri öğretmenleri için mobil, masaüstü ve etkileşimli akıllı tahta uyumlu dijital ders materyali arşivi ve öğretim portalı.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
