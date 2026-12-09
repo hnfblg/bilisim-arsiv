@@ -27,18 +27,3933 @@
           var savedTheme = localStorage.getItem('bilisim_arsiv_theme');
           if (
             savedTheme === 'dark' ||
-            (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            (!savedTheme &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
           ) {
             document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
+          }
+          if (localStorage.getItem('bilisim_arsiv_board_mode') === 'true') {
+            document.documentElement.classList.add('board-mode');
           }
         } catch (e) {}
       })();
     </script>
+    <style>
+      :root {
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-surface-subtle: #f1f5f9;
+        --bg-hover: #f1f5f9;
+        --border-color: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent: #1d4ed8;
+        --accent-hover: #1e40af;
+        --accent-soft: #eff6ff;
+        --accent-text: #1e40af;
+        --amber: #d97706;
+        --amber-soft: #fffbeb;
+        --amber-border: #fbbf24;
+        --amber-text: #92400e;
+        --danger: #dc2626;
+        --danger-hover: #b91c1c;
+        --danger-soft: #fef2f2;
+        --danger-border: #fecaca;
+        --danger-text: #991b1b;
+        --success: #059669;
+        --success-text: #047857;
+        --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+        --shadow-lg: 0 20px 38px -12px rgba(15, 23, 42, 0.22);
+        --radius-sm: 0.5rem;
+        --radius-md: 0.75rem;
+        --radius-lg: 1rem;
+        --header-h: 64px;
+        color-scheme: light;
+      }
+
+      .dark {
+        --bg-canvas: #020617;
+        --bg-surface: #0f172a;
+        --bg-surface-subtle: #1e293b;
+        --bg-hover: #1e293b;
+        --border-color: #1e293b;
+        --border-strong: #334155;
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(30, 58, 138, 0.45);
+        --accent-text: #93c5fd;
+        --amber: #f59e0b;
+        --amber-soft: rgba(120, 53, 15, 0.35);
+        --amber-border: #b45309;
+        --amber-text: #fde68a;
+        --danger: #dc2626;
+        --danger-hover: #ef4444;
+        --danger-soft: rgba(127, 29, 29, 0.35);
+        --danger-border: rgba(153, 27, 27, 0.65);
+        --danger-text: #fecaca;
+        --success: #34d399;
+        --success-text: #34d399;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 24px 44px -12px rgba(0, 0, 0, 0.65);
+        color-scheme: dark;
+      }
+
+      .board-mode {
+        --bg-canvas: #f1f5f9;
+        --border-color: #cbd5e1;
+        --border-strong: #94a3b8;
+        --header-h: 76px;
+      }
+
+      .dark.board-mode {
+        --bg-canvas: #020617;
+        --bg-surface: #0f172a;
+        --border-color: #475569;
+        --border-strong: #64748b;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
+        background-color: var(--bg-canvas);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.5;
+      }
+
+      .dark body {
+        letter-spacing: 0.01em;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        text-wrap: balance;
+      }
+
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        background: transparent;
+        border: none;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      code,
+      pre,
+      .font-mono {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      .icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        display: inline-block;
+        vertical-align: middle;
+      }
+
+      .icon-sm {
+        width: 15px;
+        height: 15px;
+      }
+
+      .icon-lg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* ============ LOGIN SCREEN ============ */
+      .login-page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-canvas);
+      }
+
+      .login-topbar {
+        width: 100%;
+        max-width: 1160px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--accent);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .brand-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .login-main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 16px 48px;
+      }
+
+      .login-card {
+        width: 100%;
+        max-width: 1024px;
+        display: grid;
+        grid-template-columns: 1fr;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .login-visual {
+        display: none;
+        position: relative;
+        background: #0f172a;
+        overflow: hidden;
+        min-height: 540px;
+      }
+
+      .login-visual img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .login-visual-fallback {
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 22% 18%, rgba(37, 99, 235, 0.35), transparent 55%),
+          radial-gradient(circle at 80% 78%, rgba(59, 130, 246, 0.2), transparent 50%),
+          linear-gradient(150deg, #0f172a 0%, #172554 55%, #020617 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+      }
+
+      .login-visual-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to top,
+          rgba(2, 6, 23, 0.92) 0%,
+          rgba(2, 6, 23, 0.48) 50%,
+          rgba(2, 6, 23, 0.14) 100%
+        );
+      }
+
+      .login-visual-copy {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        padding: 40px;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .login-visual-kicker {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #bfdbfe;
+      }
+
+      .login-visual-title {
+        font-size: 1.875rem;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+      }
+
+      .login-visual-desc {
+        font-size: 0.9375rem;
+        line-height: 1.6;
+        color: #e2e8f0;
+        max-width: 420px;
+      }
+
+      .login-form-wrap {
+        padding: 32px 24px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .login-form-inner {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .kicker {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        margin-bottom: 6px;
+      }
+
+      .login-heading {
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+      }
+
+      .login-sub {
+        font-size: 0.9375rem;
+        color: var(--text-secondary);
+      }
+
+      .alert-error {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        background: var(--danger-soft);
+        border: 1px solid var(--danger-border);
+        color: var(--danger-text);
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+
+      .form-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .input-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--text-muted);
+        pointer-events: none;
+        display: flex;
+      }
+
+      .text-input,
+      .select-input,
+      .textarea-input {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .dark .text-input,
+      .dark .select-input,
+      .dark .textarea-input {
+        background: #020617;
+      }
+
+      .text-input.has-left-icon {
+        padding-left: 44px;
+      }
+
+      .text-input.has-right-icon {
+        padding-right: 48px;
+      }
+
+      .textarea-input {
+        min-height: 92px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .input-action-btn {
+        position: absolute;
+        right: 6px;
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .input-action-btn:hover {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+      }
+
+      .checkbox-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+      }
+
+      .checkbox-row input[type='checkbox'] {
+        width: 19px;
+        height: 19px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .demo-box {
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .demo-info {
+        font-size: 0.8125rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .demo-info strong {
+        color: var(--text-primary);
+      }
+
+      .demo-code {
+        font-family: 'JetBrains Mono', monospace;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      /* ============ BUTTONS ============ */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 16px;
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+        border: 1px solid var(--accent);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+      }
+
+      .btn-secondary:hover {
+        background: var(--bg-hover);
+        border-color: var(--border-strong);
+      }
+
+      .btn-subtle {
+        background: var(--bg-surface-subtle);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+      }
+
+      .btn-subtle:hover {
+        border-color: var(--border-strong);
+      }
+
+      .btn-danger {
+        background: var(--danger);
+        color: #ffffff;
+        border: 1px solid var(--danger);
+      }
+
+      .btn-danger:hover {
+        background: var(--danger-hover);
+      }
+
+      .btn-danger-ghost {
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        border: 1px solid var(--border-color);
+      }
+
+      .btn-danger-ghost:hover {
+        background: var(--danger-soft);
+        border-color: var(--danger-border);
+        color: var(--danger-text);
+      }
+
+      .btn-icon {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+      }
+
+      .btn-full {
+        width: 100%;
+        min-height: 48px;
+        font-size: 0.9375rem;
+      }
+
+      .btn-sm {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 0.8125rem;
+      }
+
+      /* ============ APP SHELL ============ */
+      .app-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      .board-mode .topbar {
+        border-bottom-width: 2px;
+      }
+
+      .topbar-inner {
+        max-width: 1600px;
+        margin: 0 auto;
+        height: var(--header-h);
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .topbar-left,
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .menu-trigger {
+        display: inline-flex;
+      }
+
+      .board-toggle-btn.is-active {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+
+      .board-toggle-btn .status-tag {
+        font-size: 0.75rem;
+        font-weight: 500;
+        opacity: 0.85;
+        display: none;
+      }
+
+      .workspace {
+        flex: 1;
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        display: flex;
+      }
+
+      /* ============ SIDEBAR ============ */
+      .sidebar-desktop {
+        display: none;
+        width: 264px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border-color);
+        background: var(--bg-surface);
+      }
+
+      .board-mode .sidebar-desktop {
+        display: none !important;
+      }
+
+      .sidebar-sticky {
+        position: sticky;
+        top: var(--header-h);
+        height: calc(100vh - var(--header-h));
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .nav-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-group-label {
+        padding: 0 12px 6px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .nav-item {
+        width: 100%;
+        min-height: 42px;
+        padding: 0 12px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+
+      .nav-item:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+      }
+
+      .nav-item.is-active {
+        background: var(--accent-soft);
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+
+      .nav-item.is-pinned-active {
+        background: var(--amber-soft);
+        color: var(--amber-text);
+        font-weight: 600;
+      }
+
+      .nav-item-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .nav-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .sidebar-footer {
+        padding: 16px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .teacher-meta-name {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .teacher-meta-branch {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .backup-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .backup-actions .btn {
+        flex: 1;
+        min-height: 36px;
+        padding: 0 10px;
+        font-size: 0.75rem;
+      }
+
+      .backup-actions .btn-reset-icon {
+        flex: 0 0 36px;
+        padding: 0;
+      }
+
+      /* Mobile / Smartboard Drawer */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        background: rgba(2, 6, 23, 0.55);
+        display: flex;
+      }
+
+      .drawer-panel {
+        width: 290px;
+        max-width: 85vw;
+        height: 100%;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-weight: 700;
+      }
+
+      /* ============ MAIN CONTENT ============ */
+      .main-content {
+        flex: 1;
+        min-width: 0;
+        padding: 20px 16px 48px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+
+      .page-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+
+      .board-indicator {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent-text);
+      }
+
+      /* ============ FILTER TOOLBAR ============ */
+      .toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .toolbar-top {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .search-wrap {
+        position: relative;
+        flex: 1;
+      }
+
+      .search-input {
+        width: 100%;
+        min-height: 46px;
+        padding: 10px 44px 10px 44px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-primary);
+        font-size: 0.9375rem;
+      }
+
+      .pin-filter-btn {
+        min-height: 46px;
+      }
+
+      .pin-filter-btn.is-active {
+        background: var(--amber-soft);
+        border-color: var(--amber-border);
+        color: var(--amber-text);
+      }
+
+      .filter-row {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .chip-strip {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+      }
+
+      .chip-strip::-webkit-scrollbar {
+        display: none;
+      }
+
+      .filter-tab {
+        min-height: 40px;
+        padding: 0 13px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: all 140ms ease;
+      }
+
+      .filter-tab:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+      }
+
+      .filter-tab.is-active {
+        background: var(--text-primary);
+        border-color: var(--text-primary);
+        color: var(--bg-surface);
+        font-weight: 600;
+      }
+
+      .cat-tab.is-active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .toolbar-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .result-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+      }
+
+      .clear-filters-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        min-height: 36px;
+        padding: 0 6px;
+      }
+
+      .clear-filters-btn:hover {
+        text-decoration: underline;
+      }
+
+      /* ============ SECTIONS & CARDS ============ */
+      .materials-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .section-heading-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 10px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .section-heading-count {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.8125rem;
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .material-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 20px;
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        transition: border-color 150ms ease;
+      }
+
+      .material-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card-kicker-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .card-meta-line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .card-meta-cat {
+        color: var(--accent-text);
+        font-weight: 600;
+      }
+
+      .meta-sep {
+        opacity: 0.45;
+      }
+
+      .pin-btn {
+        width: 38px;
+        height: 38px;
+        margin: -6px -6px 0 0;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        flex-shrink: 0;
+      }
+
+      .pin-btn:hover {
+        background: var(--bg-hover);
+        color: var(--amber);
+      }
+
+      .pin-btn.is-pinned {
+        color: var(--amber);
+        background: var(--amber-soft);
+      }
+
+      .card-title {
+        font-size: 1.0625rem;
+        font-weight: 700;
+        line-height: 1.35;
+        color: var(--text-primary);
+      }
+
+      .card-desc {
+        font-size: 0.875rem;
+        line-height: 1.55;
+        color: var(--text-secondary);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .card-details {
+        padding-top: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .card-tags {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .card-source-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .card-host {
+        font-family: 'JetBrains Mono', monospace;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-actions {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-actions-primary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+      }
+
+      .card-actions-primary .btn {
+        min-height: 40px;
+        padding: 0 13px;
+        font-size: 0.8125rem;
+      }
+
+      .card-actions-manage {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .manage-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+      }
+
+      .manage-btn:hover {
+        background: var(--bg-hover);
+        color: var(--accent-text);
+      }
+
+      .manage-btn.is-delete:hover {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .copied-label {
+        color: var(--success-text);
+      }
+
+      /* ============ SMARTBOARD MODE OVERRIDES ============ */
+      .board-mode .brand-mark {
+        width: 42px;
+        height: 42px;
+      }
+
+      .board-mode .brand-name {
+        font-size: 1.35rem;
+      }
+
+      .board-mode .topbar .btn {
+        min-height: 50px;
+        font-size: 0.95rem;
+        border-width: 2px;
+      }
+
+      .board-mode .topbar .btn-icon {
+        width: 50px;
+        height: 50px;
+      }
+
+      .board-mode .main-content {
+        padding: 28px 20px 56px;
+        gap: 26px;
+      }
+
+      .board-mode .page-title {
+        font-size: 2rem;
+      }
+
+      .board-mode .search-input {
+        min-height: 58px;
+        font-size: 1.125rem;
+        font-weight: 500;
+        border-width: 2px;
+        padding-left: 50px;
+      }
+
+      .board-mode .pin-filter-btn {
+        min-height: 58px;
+        font-size: 1rem;
+        padding: 0 22px;
+        border-width: 2px;
+      }
+
+      .board-mode .filter-tab {
+        min-height: 50px;
+        padding: 0 18px;
+        font-size: 1rem;
+        border-width: 2px;
+        border-radius: var(--radius-md);
+      }
+
+      .board-mode .result-count,
+      .board-mode .clear-filters-btn {
+        font-size: 1rem;
+      }
+
+      .board-mode .section-heading-row {
+        font-size: 1.25rem;
+      }
+
+      .board-mode .material-card {
+        padding: 26px;
+        border-width: 2px;
+      }
+
+      .board-mode .material-card:hover {
+        border-color: var(--accent);
+      }
+
+      .board-mode .card-meta-line {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--accent-text);
+      }
+
+      .board-mode .card-title {
+        font-size: 1.4rem;
+        line-height: 1.3;
+      }
+
+      .board-mode .card-desc {
+        font-size: 1.0625rem;
+        line-height: 1.55;
+      }
+
+      .board-mode .pin-btn {
+        width: 48px;
+        height: 48px;
+      }
+
+      .board-mode .card-actions {
+        margin-top: 22px;
+        padding-top: 18px;
+      }
+
+      .board-mode .card-actions-primary .btn {
+        min-height: 54px;
+        padding: 0 20px;
+        font-size: 1rem;
+        border-width: 2px;
+      }
+
+      /* ============ EMPTY STATE ============ */
+      .empty-state {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 48px 24px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .empty-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: var(--bg-surface-subtle);
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .empty-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      /* ============ MODALS ============ */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(2, 6, 23, 0.68);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px;
+      }
+
+      .modal-dialog {
+        width: 100%;
+        max-width: 680px;
+        max-height: 92vh;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        box-shadow: var(--shadow-lg);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .modal-dialog.modal-sm {
+        max-width: 460px;
+      }
+
+      .modal-dialog.modal-preview {
+        max-width: 1060px;
+        height: 88vh;
+      }
+
+      .modal-dialog.modal-preview.is-expanded {
+        max-width: 100%;
+        height: 100%;
+        border-radius: 12px;
+      }
+
+      .modal-header {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .modal-title {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .modal-body {
+        padding: 20px 22px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .modal-footer {
+        padding: 14px 22px;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .resource-type-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .resource-type-btn {
+        min-height: 68px;
+        padding: 10px 8px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-secondary);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-align: center;
+      }
+
+      .resource-type-btn:hover {
+        background: var(--bg-hover);
+      }
+
+      .resource-type-btn.is-active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      .resource-hint {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .file-dropzone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 22px 16px;
+        border-radius: var(--radius-md);
+        border: 2px dashed var(--border-strong);
+        background: var(--bg-canvas);
+        text-align: center;
+        cursor: pointer;
+      }
+
+      .file-dropzone:hover {
+        border-color: var(--accent);
+      }
+
+      /* Preview Modal */
+      .preview-summary {
+        padding: 12px 22px;
+        background: var(--bg-canvas);
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+      }
+
+      .preview-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-surface-subtle);
+        overflow: auto;
+      }
+
+      .preview-notice {
+        padding: 10px 22px;
+        background: var(--accent-soft);
+        border-bottom: 1px solid var(--border-color);
+        color: var(--accent-text);
+        font-size: 0.78rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .preview-iframe {
+        width: 100%;
+        flex: 1;
+        border: 0;
+        background: #ffffff;
+        min-height: 360px;
+      }
+
+      .preview-image-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+
+      .preview-image-wrap img {
+        max-width: 100%;
+        max-height: 68vh;
+        object-fit: contain;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+      }
+
+      .preview-code-wrap {
+        flex: 1;
+        max-width: 900px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .preview-code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .preview-code-pre {
+        flex: 1;
+        margin: 0;
+        padding: 20px;
+        border-radius: 12px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        font-size: 0.9rem;
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow: auto;
+      }
+
+      .confirm-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+      }
+
+      .confirm-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--danger-soft);
+        color: var(--danger);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      /* ============ TOASTS ============ */
+      .toast-stack {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        left: 16px;
+        z-index: 60;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .toast-item {
+        pointer-events: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 16px;
+        border-radius: var(--radius-md);
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow-lg);
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+
+      .toast-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      /* ============ RESPONSIVE ============ */
+      .hide-xs {
+        display: none;
+      }
+
+      @media (min-width: 520px) {
+        .hide-xs {
+          display: inline;
+        }
+        .toast-stack {
+          left: auto;
+          width: 380px;
+        }
+        .form-grid-2 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .resource-type-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      @media (min-width: 640px) {
+        .topbar-inner {
+          padding: 0 24px;
+        }
+        .topbar-right {
+          gap: 10px;
+        }
+        .toolbar-top {
+          flex-direction: row;
+        }
+        .login-form-wrap {
+          padding: 44px 40px;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .cards-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .filter-row {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .board-toggle-btn .status-tag {
+          display: inline;
+        }
+        .main-content {
+          padding: 24px 28px 56px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .login-card {
+          grid-template-columns: 1fr 1fr;
+        }
+        .login-visual {
+          display: block;
+        }
+        .sidebar-desktop {
+          display: block;
+        }
+        .menu-trigger {
+          display: none;
+        }
+        .board-mode .menu-trigger {
+          display: inline-flex;
+        }
+        .board-mode .cards-grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 24px;
+        }
+      }
+
+      @media (min-width: 1280px) {
+        .cards-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .board-mode .cards-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+  <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* =========================================================
+         * 1. SABİTLER VE ÖRNEK MEB DERS MATERYALLERİ
+         * ========================================================= */
+        var STORAGE_KEYS = {
+          MATERIALS: 'bilisim_arsiv_materials_v1',
+          SESSION: 'bilisim_arsiv_session_v1',
+          THEME: 'bilisim_arsiv_theme',
+          BOARD_MODE: 'bilisim_arsiv_board_mode',
+        };
+
+        var DEFAULT_CREDENTIALS = {
+          username: 'ogretmen',
+          password: '123456',
+        };
+
+        var MAX_LOCAL_FILE_BYTES = 2 * 1024 * 1024;
+
+        var MATERIAL_CATEGORIES = [
+          'Yıllık Planlar',
+          'Çalışma Kağıtları',
+          'Kitaplar & Kaynaklar',
+          'Uygulamalar & Kodlar',
+          'Sunumlar',
+          'Diğer Dokümanlar',
+        ];
+
+        var GRADE_LEVELS = [
+          '5. Sınıf',
+          '6. Sınıf',
+          '7. Sınıf',
+          '8. Sınıf',
+          '9. Sınıf',
+          '10. Sınıf',
+          'Genel',
+        ];
+
+        var RESOURCE_TYPE_LABELS = {
+          drive: 'Google Drive',
+          webapp: 'Web Uygulaması',
+          pdf_image: 'PDF / Görsel',
+          local_file: 'Yerel Dosya',
+        };
+
+        var RESOURCE_OPTIONS = [
+          {
+            type: 'drive',
+            label: 'Google Drive',
+            hint: 'Google Drive dosya, slayt veya klasör paylaşım bağlantısı',
+            placeholder: 'https://drive.google.com/file/d/.../view',
+            icon: 'hardDrive',
+          },
+          {
+            type: 'webapp',
+            label: 'Web Uygulaması',
+            hint: 'Scratch, Tinkercad, Python, EBA veya etkileşimli web uygulaması',
+            placeholder: 'https://scratch.mit.edu/projects/...',
+            icon: 'globe',
+          },
+          {
+            type: 'pdf_image',
+            label: 'PDF / Görsel',
+            hint: 'Doğrudan PDF belgesi, afiş veya görsel bağlantısı',
+            placeholder: 'https://ornek-site.gov.tr/calisma-kagidi.pdf',
+            icon: 'image',
+          },
+          {
+            type: 'local_file',
+            label: 'Yerel Dosya',
+            hint: 'Cihazınızdan görsel, PDF, metin veya kod dosyası (.py, .ino, .html)',
+            placeholder: '',
+            icon: 'fileUp',
+          },
+        ];
+
+        var SEED_MATERIALS = [
+          {
+            id: 'mat-meb-yillik-5-6',
+            title: '2025-2026 Bilişim Teknolojileri ve Yazılım Yıllık Planı',
+            category: 'Yıllık Planlar',
+            grade: '5. Sınıf',
+            description:
+              'Türkiye Yüzyılı Maarif Modeli uyumlu 5. sınıf haftalık kazanım çizelgesi, belirli gün ve haftalar, ölçme-değerlendirme takvimi ve etkinlik planı.',
+            resourceType: 'drive',
+            url: 'https://mufredat.meb.gov.tr/Programlar.aspx',
+            tags: ['MEB', 'Yıllık Plan', 'Maarif Modeli', 'Müfredat', 'Bilişim'],
+            isPinned: true,
+            createdAt: '2025-09-08T08:30:00.000Z',
+            updatedAt: '2025-09-08T08:30:00.000Z',
+          },
+          {
+            id: 'mat-scratch-donguler',
+            title: 'Scratch 3.0 ile Algoritma ve Döngüler Uygulama Atölyesi',
+            category: 'Uygulamalar & Kodlar',
+            grade: '6. Sınıf',
+            description:
+              'Blok tabanlı programlamada "Sürekli Tekrarla", "Eğer-İse" karar yapıları ve değişken kullanarak labirent oyunu tasarlama etkileşimli editörü.',
+            resourceType: 'webapp',
+            url: 'https://scratch.mit.edu/projects/editor/',
+            tags: ['Scratch', 'Algoritma', 'Blok Kodlama', 'Döngüler', 'Oyun'],
+            isPinned: true,
+            createdAt: '2025-10-14T10:15:00.000Z',
+            updatedAt: '2025-10-14T10:15:00.000Z',
+          },
+          {
+            id: 'mat-arduino-trafik',
+            title: 'Arduino Uno Akıllı Trafik Lambası Devresi — Tinkercad',
+            category: 'Uygulamalar & Kodlar',
+            grade: '7. Sınıf',
+            description:
+              'Breadboard, 220 Ohm direnç ve kırmızı-sarı-yeşil LED bağlantılarıyla gecikmeli trafik ışığı algoritması. Sınıfta fiziksel set yokken akıllı tahtadan anlık simülasyon için idealdir.',
+            resourceType: 'webapp',
+            url: 'https://www.tinkercad.com/circuits',
+            tags: ['Arduino', 'Robotik Kodlama', 'Tinkercad', 'Elektronik', 'LED'],
+            isPinned: true,
+            createdAt: '2025-11-03T13:00:00.000Z',
+            updatedAt: '2025-11-03T13:00:00.000Z',
+          },
+          {
+            id: 'mat-yapay-zeka-teachable',
+            title: 'Teachable Machine ile Görüntü Sınıflandırma ve Yapay Zeka',
+            category: 'Uygulamalar & Kodlar',
+            grade: '8. Sınıf',
+            description:
+              'Öğrencilerin kamera üzerinden kendi veri setlerini toplayarak makine öğrenmesi modeli eğitebileceği ve canlı tahmin testi yapabileceği etkileşimli yapay zeka uygulaması.',
+            resourceType: 'webapp',
+            url: 'https://teachablemachine.withgoogle.com/train/image',
+            tags: ['Yapay Zeka', 'Makine Öğrenmesi', 'Görüntü İşleme', 'Seçmeli Ders'],
+            isPinned: true,
+            createdAt: '2025-11-19T09:40:00.000Z',
+            updatedAt: '2025-11-19T09:40:00.000Z',
+          },
+          {
+            id: 'mat-python-temelleri',
+            title: 'Python Programlama: Değişkenler, Listeler ve Koşul İfadeleri',
+            category: 'Sunumlar',
+            grade: '9. Sınıf',
+            description:
+              'Metin tabanlı programlamaya geçiş için hazırlanmış bol örnekli ders sunumu. Input/Output fonksiyonları, if-elif-else karar yapıları ve sınıf içi 5 örnek kod egzersizi içerir.',
+            resourceType: 'webapp',
+            url: 'https://www.python.org/shell/',
+            tags: ['Python', 'Programlama', 'Koşullar', 'Algoritma', 'Lise'],
+            isPinned: false,
+            createdAt: '2025-10-22T11:20:00.000Z',
+            updatedAt: '2025-10-22T11:20:00.000Z',
+          },
+          {
+            id: 'mat-akis-semasi-calisma',
+            title: 'Problem Çözme ve Akış Şeması Sembolleri Çalışma Kağıdı',
+            category: 'Çalışma Kağıtları',
+            grade: '5. Sınıf',
+            description:
+              'Başla-Bitir, Giriş/Çıkış, İşlem ve Karar sembollerini eşleştirme etkinlikleri ile günlük hayattan 4 algoritma kurma sorusu içeren yazdırılabilir A4 çalışma föyü.',
+            resourceType: 'pdf_image',
+            url: 'https://www.eba.gov.tr/',
+            tags: ['Akış Şeması', 'Algoritma', 'Çalışma Kağıdı', 'Yazılı Hazırlık'],
+            isPinned: false,
+            createdAt: '2025-10-05T07:50:00.000Z',
+            updatedAt: '2025-10-05T07:50:00.000Z',
+          },
+          {
+            id: 'mat-meb-ders-kitabi',
+            title: 'MEB EBA Bilişim Teknolojileri Öğretmen Kılavuz Kitabı',
+            category: 'Kitaplar & Kaynaklar',
+            grade: 'Genel',
+            description:
+              'Ortaokul ve lise Bilişim Teknolojileri ders kitapları, etkinlik havuzu, kavram haritaları ve kazanım kavrama testlerinin yer aldığı resmi EBA dijital kaynak arşivi.',
+            resourceType: 'pdf_image',
+            url: 'https://ogmmateryal.eba.gov.tr/',
+            tags: ['EBA', 'OGM Materyal', 'Ders Kitabı', 'MEB', 'Kılavuz'],
+            isPinned: false,
+            createdAt: '2025-09-12T14:10:00.000Z',
+            updatedAt: '2025-09-12T14:10:00.000Z',
+          },
+          {
+            id: 'mat-siber-guvenlik-sunum',
+            title: 'Dijital Vatandaşlık, Güçlü Parola ve Siber Güvenlik Sunumu',
+            category: 'Sunumlar',
+            grade: '6. Sınıf',
+            description:
+              'Güvenli internet kullanımı, dijital ayak izi, oltalama (phishing) saldırılarından korunma ve siber zorbalıkla mücadele konularını vaka örnekleriyle anlatan sunum.',
+            resourceType: 'drive',
+            url: 'https://www.guvenliweb.org.tr/',
+            tags: ['Siber Güvenlik', 'Dijital Vatandaşlık', 'Güvenli İnternet', 'Etik'],
+            isPinned: false,
+            createdAt: '2025-10-01T08:00:00.000Z',
+            updatedAt: '2025-10-01T08:00:00.000Z',
+          },
+          {
+            id: 'mat-html-css-foyu',
+            title: 'HTML5 & CSS3 ile Kişisel Portfolyo Sayfası Uygulama Föyü',
+            category: 'Çalışma Kağıtları',
+            grade: '10. Sınıf',
+            description:
+              'Semantik HTML etiketleri, Flexbox yerleşim düzeni ve temel CSS seçicileri kullanılarak 2 ders saatinde tamamlanabilecek adım adım web tasarım uygulama rehberi.',
+            resourceType: 'webapp',
+            url: 'https://developer.mozilla.org/tr/docs/Learn',
+            tags: ['HTML', 'CSS', 'Web Tasarım', 'Flexbox', 'Kodlama'],
+            isPinned: false,
+            createdAt: '2025-11-11T15:25:00.000Z',
+            updatedAt: '2025-11-11T15:25:00.000Z',
+          },
+          {
+            id: 'mat-yapay-zeka-plan',
+            title: 'Yapay Zeka Uygulamaları Seçmeli Dersi Yıllık Planı',
+            category: 'Yıllık Planlar',
+            grade: '8. Sınıf',
+            description:
+              'Veri okuryazarlığı, karar ağaçları, üretken yapay zeka etiği ve proje tabanlı dönem sonu değerlendirme rubriğini içeren 36 haftalık seçmeli ders yıllık planı.',
+            resourceType: 'drive',
+            url: 'https://mufredat.meb.gov.tr/',
+            tags: ['Yapay Zeka', 'Yıllık Plan', 'Seçmeli Ders', 'Etik', 'MEB'],
+            isPinned: false,
+            createdAt: '2025-09-15T12:00:00.000Z',
+            updatedAt: '2025-09-15T12:00:00.000Z',
+          },
+          {
+            id: 'mat-bt-lab-kurallari',
+            title: 'Bilişim Sınıfı Laboratuvar Kuralları ve Zümre Tutanağı Şablonu',
+            category: 'Diğer Dokümanlar',
+            grade: 'Genel',
+            description:
+              'BT sınıfı bilgisayar zimmet listesi, öğrenci oturma planı formu, dönem başı zümre toplantı gündem maddeleri ve laboratuvar güvenlik afişi.',
+            resourceType: 'local_file',
+            url: '',
+            localFileName: 'bt_sinifi_kurallari_ve_zumre_ozeti.txt',
+            localFileMime: 'text/plain',
+            localFileData:
+              'data:text/plain;charset=utf-8,' +
+              encodeURIComponent(
+                'BİLİŞİM TEKNOLOJİLERİ SINIFI KULLANIM KURALLARI\n' +
+                  '==============================================\n\n' +
+                  '1. Laboratuvara yiyecek ve içecek ile girilmez.\n' +
+                  '2. Her öğrenci dönem başında belirlenen numaralı bilgisayara oturur.\n' +
+                  '3. Bilgisayar kabloları, ağ bağlantıları ve donanım parçalarına öğretmen izni olmadan müdahale edilmez.\n' +
+                  '4. Ders bitiminde açık uygulamalar kapatılır, bilgisayar düzenli biçimde kapatılarak sandalye yerleştirilir.\n' +
+                  '5. Donanım veya yazılım arızası fark edildiğinde ders başında öğretmene bildirilir.\n\n' +
+                  'ZÜMRE TOPLANTISI HIZLI KONTROL LİSTESİ\n' +
+                  '--------------------------------------\n' +
+                  '- Yıllık planların Maarif Modeli kazanımlarıyla eşleştirilmesi\n' +
+                  '- Etkileşimli tahta ve BT sınıfı internet erişim kontrolü\n' +
+                  '- 1. Dönem uygulama sınavı rubriklerinin belirlenmesi\n' +
+                  '- Robotik kodlama (Arduino / Scratch) proje takviminin duyurulması\n'
+              ),
+            tags: ['Zümre', 'Laboratuvar', 'Kurallar', 'BT Sınıfı', 'Şablon'],
+            isPinned: false,
+            createdAt: '2025-09-04T09:00:00.000Z',
+            updatedAt: '2025-09-04T09:00:00.000Z',
+          },
+        ];
+
+        /* =========================================================
+         * 2. SATIR İÇİ LUCIDE SVG İKONLARI (SIFIR HARİCİ BAĞIMLILIK)
+         * ========================================================= */
+        var ICONS = {
+          bookOpen:
+            '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+          sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+          moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+          monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+          plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+          logOut: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+          menu: '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+          x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+          user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+          lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+          eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
+          eyeOff: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+          key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+          search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+          star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+          starFilled: '<polygon fill="currentColor" points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+          layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+          calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+          fileSheet: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/>',
+          bookMarked: '<path d="M10 2v8l3-3 3 3V2"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+          code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+          presentation: '<path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>',
+          fileText: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+          externalLink: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+          play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+          copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+          check: '<path d="M20 6 9 17l-5-5"/>',
+          pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+          trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+          download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+          upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+          rotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+          hardDrive: '<line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+          globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+          image: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+          fileUp: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>',
+          maximize: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+          minimize: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+          alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+          alertTriangle: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+          checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+          info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+          folderSearch: '<path d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><circle cx="17" cy="17" r="3"/><path d="m21 21-1.9-1.9"/>',
+        };
+
+        var CATEGORY_ICON_MAP = {
+          'Yıllık Planlar': 'calendar',
+          'Çalışma Kağıtları': 'fileSheet',
+          'Kitaplar & Kaynaklar': 'bookMarked',
+          'Uygulamalar & Kodlar': 'code',
+          Sunumlar: 'presentation',
+          'Diğer Dokümanlar': 'fileText',
+        };
+
+        function iconSvg(name, extraClass) {
+          var cls = 'icon' + (extraClass ? ' ' + extraClass : '');
+          return (
+            '<svg class="' +
+            cls +
+            '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            (ICONS[name] || '') +
+            '</svg>'
+          );
+        }
+
+        /* =========================================================
+         * 3. GÜVENLİ YARDIMCI FONKSİYONLAR
+         * ========================================================= */
+        function escapeHtml(str) {
+          return String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeExternalUrl(rawUrl) {
+          var trimmed = String(rawUrl || '').trim();
+          if (!trimmed) return null;
+          var withProto = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+          try {
+            var parsed = new URL(withProto);
+            if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+              return parsed.toString();
+            }
+            return null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function getEmbedPreviewUrl(url) {
+          var safe = sanitizeExternalUrl(url);
+          if (!safe) return '';
+          var driveMatch = safe.match(/drive\.google\.com\/file\/d\/([^/]+)/i);
+          if (driveMatch && driveMatch[1]) {
+            return 'https://drive.google.com/file/d/' + driveMatch[1] + '/preview';
+          }
+          var docMatch = safe.match(
+            /docs\.google\.com\/(document|presentation|spreadsheets)\/d\/([^/]+)/i
+          );
+          if (docMatch && docMatch[1] && docMatch[2]) {
+            return 'https://docs.google.com/' + docMatch[1] + '/d/' + docMatch[2] + '/preview';
+          }
+          var ytMatch = safe.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+          if (ytMatch && ytMatch[1]) {
+            return 'https://www.youtube.com/embed/' + ytMatch[1];
+          }
+          return safe;
+        }
+
+        function isImageResource(mat) {
+          if (mat.resourceType === 'local_file' && mat.localFileMime) {
+            return mat.localFileMime.indexOf('image/') === 0;
+          }
+          return /\.(png|jpe?g|gif|webp|svg|bmp)(\?.*)?$/i.test(mat.url || '');
+        }
+
+        function isPdfResource(mat) {
+          if (mat.resourceType === 'local_file' && mat.localFileMime) {
+            return mat.localFileMime === 'application/pdf';
+          }
+          return /\.pdf(\?.*)?$/i.test(mat.url || '');
+        }
+
+        function isTextOrCodeLocalFile(mat) {
+          if (mat.resourceType !== 'local_file') return false;
+          var mime = mat.localFileMime || '';
+          var name = (mat.localFileName || '').toLowerCase();
+          if (
+            mime.indexOf('text/') === 0 ||
+            mime === 'application/json' ||
+            mime === 'application/javascript'
+          ) {
+            return true;
+          }
+          return /\.(txt|md|py|ino|c|cpp|html|css|js|ts|json|csv|xml|sql)$/.test(name);
+        }
+
+        function decodeDataUrlText(dataUrl) {
+          try {
+            if (dataUrl.indexOf(';base64,') !== -1) {
+              var b64 = dataUrl.split(';base64,')[1] || '';
+              var binary = atob(b64);
+              var bytes = new Uint8Array(binary.length);
+              for (var i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+              }
+              return new TextDecoder('utf-8').decode(bytes);
+            }
+            var idx = dataUrl.indexOf(',');
+            if (idx !== -1) {
+              return decodeURIComponent(dataUrl.slice(idx + 1));
+            }
+          } catch (e) {
+            return 'Dosya içeriği çözümlenemedi.';
+          }
+          return '';
+        }
+
+        function copyTextToClipboard(text) {
+          if (!text) return Promise.resolve(false);
+          if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard
+              .writeText(text)
+              .then(function () {
+                return true;
+              })
+              .catch(function () {
+                return fallbackCopy(text);
+              });
+          }
+          return Promise.resolve(fallbackCopy(text));
+        }
+
+        function fallbackCopy(text) {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            var ok = document.execCommand('copy');
+            document.body.removeChild(ta);
+            return ok;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function formatTurkishDate(isoDate) {
+          try {
+            return new Intl.DateTimeFormat('tr-TR', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            }).format(new Date(isoDate));
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function getShortHost(url) {
+          var safe = sanitizeExternalUrl(url);
+          if (!safe) return '';
+          try {
+            return new URL(safe).hostname.replace(/^www\./, '');
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function generateId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return 'mat-' + window.crypto.randomUUID();
+          }
+          return 'mat-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+        }
+
+        /* =========================================================
+         * 4. VERİ KATMANI (LocalStorage — Firebase/Supabase'e hazır)
+         * ========================================================= */
+        var MaterialRepository = {
+          readAll: function () {
+            try {
+              var raw = localStorage.getItem(STORAGE_KEYS.MATERIALS);
+              if (!raw) {
+                this.writeAll(SEED_MATERIALS);
+                return SEED_MATERIALS.slice();
+              }
+              var parsed = JSON.parse(raw);
+              if (!Array.isArray(parsed)) {
+                this.writeAll(SEED_MATERIALS);
+                return SEED_MATERIALS.slice();
+              }
+              return parsed;
+            } catch (e) {
+              return SEED_MATERIALS.slice();
+            }
+          },
+          writeAll: function (items) {
+            try {
+              localStorage.setItem(STORAGE_KEYS.MATERIALS, JSON.stringify(items));
+            } catch (e) {
+              throw new Error(
+                'Tarayıcı depolama alanı dolu. Büyük yerel dosyaları kaldırıp tekrar deneyin.'
+              );
+            }
+          },
+          create: function (input) {
+            var items = this.readAll();
+            var now = new Date().toISOString();
+            var created = Object.assign({}, input, {
+              id: generateId(),
+              createdAt: now,
+              updatedAt: now,
+            });
+            var next = [created].concat(items);
+            this.writeAll(next);
+            return next;
+          },
+          update: function (id, input) {
+            var items = this.readAll();
+            var now = new Date().toISOString();
+            var next = items.map(function (item) {
+              if (item.id !== id) return item;
+              return Object.assign({}, item, input, {
+                id: item.id,
+                createdAt: item.createdAt,
+                updatedAt: now,
+              });
+            });
+            this.writeAll(next);
+            return next;
+          },
+          remove: function (id) {
+            var items = this.readAll().filter(function (item) {
+              return item.id !== id;
+            });
+            this.writeAll(items);
+            return items;
+          },
+          togglePin: function (id) {
+            var items = this.readAll();
+            var toggled = null;
+            var now = new Date().toISOString();
+            var next = items.map(function (item) {
+              if (item.id !== id) return item;
+              toggled = Object.assign({}, item, {
+                isPinned: !item.isPinned,
+                updatedAt: now,
+              });
+              return toggled;
+            });
+            this.writeAll(next);
+            return { items: next, item: toggled };
+          },
+          importAll: function (items) {
+            this.writeAll(items);
+            return items;
+          },
+          resetToDefaults: function () {
+            this.writeAll(SEED_MATERIALS);
+            return SEED_MATERIALS.slice();
+          },
+        };
+
+        var AuthService = {
+          getSession: function () {
+            try {
+              var localRaw = localStorage.getItem(STORAGE_KEYS.SESSION);
+              if (localRaw) return JSON.parse(localRaw);
+              var sessRaw = sessionStorage.getItem(STORAGE_KEYS.SESSION);
+              if (sessRaw) return JSON.parse(sessRaw);
+            } catch (e) {}
+            return null;
+          },
+          login: function (username, password, rememberMe) {
+            var u = String(username || '')
+              .trim()
+              .toLowerCase();
+            var p = String(password || '').trim();
+            if (!u || !p) {
+              return {
+                ok: false,
+                error: 'Lütfen kullanıcı adı ve şifre alanlarını doldurun.',
+              };
+            }
+            if (u === DEFAULT_CREDENTIALS.username && p === DEFAULT_CREDENTIALS.password) {
+              var session = {
+                username: DEFAULT_CREDENTIALS.username,
+                displayName: 'Bilişim Öğretmeni',
+                branch: 'Bilişim Teknolojileri ve Yazılım',
+                loggedInAt: new Date().toISOString(),
+                rememberMe: !!rememberMe,
+              };
+              try {
+                if (rememberMe) {
+                  localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+                  sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+                } else {
+                  sessionStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(session));
+                  localStorage.removeItem(STORAGE_KEYS.SESSION);
+                }
+              } catch (e) {}
+              return { ok: true, session: session };
+            }
+            return {
+              ok: false,
+              error: 'Kullanıcı adı veya şifre hatalı. Test bilgilerini kontrol edin.',
+            };
+          },
+          logout: function () {
+            try {
+              localStorage.removeItem(STORAGE_KEYS.SESSION);
+              sessionStorage.removeItem(STORAGE_KEYS.SESSION);
+            } catch (e) {}
+          },
+        };
+
+        /* =========================================================
+         * 5. UYGULAMA DURUMU (STATE)
+         * ========================================================= */
+        var state = {
+          session: AuthService.getSession(),
+          theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
+          boardMode: document.documentElement.classList.contains('board-mode'),
+          materials: MaterialRepository.readAll(),
+          selectedCategory: 'Tümü',
+          selectedGrade: 'Tümü',
+          searchQuery: '',
+          onlyPinned: false,
+          drawerOpen: false,
+          loginError: '',
+          loginUsername: '',
+          loginPassword: '',
+          loginRemember: true,
+          showPassword: false,
+          copiedCardId: null,
+          copiedCode: false,
+          formModal: null, // null | { editingId, title, category, grade, description, resourceType, url, localFileName, localFileMime, localFileData, tagsText, isPinned, error }
+          previewId: null,
+          previewExpanded: false,
+          deleteId: null,
+          resetConfirmOpen: false,
+          toasts: [],
+        };
+
+        var rootEl = document.getElementById('root');
+
+        function applyDocumentClasses() {
+          document.documentElement.classList.toggle('dark', state.theme === 'dark');
+          document.documentElement.classList.toggle('board-mode', state.boardMode);
+          try {
+            localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+            localStorage.setItem(STORAGE_KEYS.BOARD_MODE, String(state.boardMode));
+          } catch (e) {}
+        }
+
+        function pushToast(text, variant) {
+          var id = 't-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+          state.toasts = state.toasts.slice(-2).concat([{ id: id, text: text, variant: variant || 'info' }]);
+          renderToastsOnly();
+          window.setTimeout(function () {
+            state.toasts = state.toasts.filter(function (t) {
+              return t.id !== id;
+            });
+            renderToastsOnly();
+          }, 3200);
+        }
+
+        function getCategoryCounts() {
+          var counts = {};
+          MATERIAL_CATEGORIES.forEach(function (c) {
+            counts[c] = 0;
+          });
+          state.materials.forEach(function (m) {
+            counts[m.category] = (counts[m.category] || 0) + 1;
+          });
+          return counts;
+        }
+
+        function getFilteredMaterials() {
+          var q = state.searchQuery.trim().toLocaleLowerCase('tr-TR');
+          return state.materials
+            .filter(function (item) {
+              if (state.onlyPinned && !item.isPinned) return false;
+              if (state.selectedCategory !== 'Tümü' && item.category !== state.selectedCategory)
+                return false;
+              if (state.selectedGrade !== 'Tümü' && item.grade !== state.selectedGrade) return false;
+              if (q) {
+                var inTitle = item.title.toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+                var inDesc = item.description.toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+                var inCat = item.category.toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+                var inGrade = item.grade.toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+                var inTags = (item.tags || []).some(function (t) {
+                  return t.toLocaleLowerCase('tr-TR').indexOf(q) !== -1;
+                });
+                if (!inTitle && !inDesc && !inCat && !inGrade && !inTags) return false;
+              }
+              return true;
+            })
+            .sort(function (a, b) {
+              if (a.isPinned !== b.isPinned) return a.isPinned ? -1 : 1;
+              return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+            });
+        }
+
+        /* =========================================================
+         * 6. HTML ŞABLON OLUŞTURUCULAR
+         * ========================================================= */
+        function renderLoginHtml() {
+          return (
+            '<div class="login-page">' +
+            '  <header class="login-topbar">' +
+            '    <div class="brand">' +
+            '      <div class="brand-mark">' +
+            iconSvg('bookOpen') +
+            '</div>' +
+            '      <span class="brand-name">BilişimArşiv</span>' +
+            '    </div>' +
+            '    <button type="button" class="btn btn-secondary" data-action="toggle-theme" aria-label="' +
+            (state.theme === 'dark' ? 'Aydınlık temaya geç' : 'Karanlık temaya geç') +
+            '">' +
+            iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 'icon-sm') +
+            '      <span>' +
+            (state.theme === 'dark' ? 'Aydınlık Tema' : 'Karanlık Tema') +
+            '</span>' +
+            '    </button>' +
+            '  </header>' +
+            '  <main class="login-main">' +
+            '    <div class="login-card">' +
+            '      <div class="login-visual">' +
+            '        <img src="./src/assets/images/classroom_tech_portal_1796820002829.jpg" alt="Bilişim teknolojileri ve robotik kodlama laboratuvarı" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\');" />' +
+            '        <div class="login-visual-fallback hidden">' +
+            '          <svg width="240" height="240" viewBox="0 0 240 240" fill="none" aria-hidden="true">' +
+            '            <rect x="24" y="34" width="192" height="132" rx="14" stroke="rgba(147,197,253,0.45)" stroke-width="2"/>' +
+            '            <line x1="24" y1="62" x2="216" y2="62" stroke="rgba(147,197,253,0.3)" stroke-width="2"/>' +
+            '            <rect x="44" y="82" width="66" height="62" rx="8" fill="rgba(59,130,246,0.2)" stroke="rgba(147,197,253,0.45)" stroke-width="1.5"/>' +
+            '            <rect x="124" y="82" width="72" height="26" rx="6" fill="rgba(147,197,253,0.16)"/>' +
+            '            <rect x="124" y="118" width="52" height="26" rx="6" fill="rgba(147,197,253,0.12)"/>' +
+            '            <line x1="90" y1="192" x2="150" y2="192" stroke="rgba(147,197,253,0.45)" stroke-width="3" stroke-linecap="round"/>' +
+            '            <line x1="120" y1="166" x2="120" y2="192" stroke="rgba(147,197,253,0.45)" stroke-width="3"/>' +
+            '          </svg>' +
+            '        </div>' +
+            '        <div class="login-visual-scrim"></div>' +
+            '        <div class="login-visual-copy">' +
+            '          <p class="login-visual-kicker">MEB Bilişim Teknolojileri Öğretmen Portalı</p>' +
+            '          <h1 class="login-visual-title">Ders materyalleriniz tek arşivde, her tahtada hazır.</h1>' +
+            '          <p class="login-visual-desc">Yıllık planlar, çalışma kağıtları, Scratch, Arduino ve yapay zeka uygulamalarını telefonunuzdan düzenleyin; sınıftaki etkileşimli tahtadan tek dokunuşla açın.</p>' +
+            '        </div>' +
+            '      </div>' +
+            '      <div class="login-form-wrap">' +
+            '        <div class="login-form-inner">' +
+            '          <div>' +
+            '            <p class="kicker">Öğretmen Girişi</p>' +
+            '            <h2 class="login-heading">Dijital Arşivinize Erişin</h2>' +
+            '            <p class="login-sub">Ders materyallerinizi yönetmek ve akıllı tahtada sunmak için oturum açın.</p>' +
+            '          </div>' +
+            (state.loginError
+              ? '<div class="alert-error" role="alert">' +
+                iconSvg('alertCircle') +
+                '<span>' +
+                escapeHtml(state.loginError) +
+                '</span></div>'
+              : '') +
+            '          <form id="login-form" class="form-stack" novalidate>' +
+            '            <div class="field">' +
+            '              <label for="login-username" class="field-label">Kullanıcı Adı</label>' +
+            '              <div class="input-wrap">' +
+            '                <span class="input-icon">' +
+            iconSvg('user') +
+            '</span>' +
+            '                <input id="login-username" name="username" type="text" autocomplete="username" class="text-input has-left-icon" placeholder="Kullanıcı adınızı girin" value="' +
+            escapeHtml(state.loginUsername) +
+            '" />' +
+            '              </div>' +
+            '            </div>' +
+            '            <div class="field">' +
+            '              <label for="login-password" class="field-label">Şifre</label>' +
+            '              <div class="input-wrap">' +
+            '                <span class="input-icon">' +
+            iconSvg('lock') +
+            '</span>' +
+            '                <input id="login-password" name="password" type="' +
+            (state.showPassword ? 'text' : 'password') +
+            '" autocomplete="current-password" class="text-input has-left-icon has-right-icon" placeholder="Şifrenizi girin" value="' +
+            escapeHtml(state.loginPassword) +
+            '" />' +
+            '                <button type="button" class="input-action-btn" data-action="toggle-password" aria-label="' +
+            (state.showPassword ? 'Şifreyi gizle' : 'Şifreyi göster') +
+            '">' +
+            iconSvg(state.showPassword ? 'eyeOff' : 'eye') +
+            '</button>' +
+            '              </div>' +
+            '            </div>' +
+            '            <label class="checkbox-row">' +
+            '              <input id="login-remember" type="checkbox" ' +
+            (state.loginRemember ? 'checked' : '') +
+            ' />' +
+            '              <span>Beni Hatırla</span>' +
+            '            </label>' +
+            '            <button type="submit" class="btn btn-primary btn-full">Giriş Yap</button>' +
+            '          </form>' +
+            '          <div class="demo-box">' +
+            '            <div class="demo-info">' +
+            '              <strong>Test Giriş Bilgileri</strong>' +
+            '              <span>Kullanıcı adı: <span class="demo-code">ogretmen</span> · Şifre: <span class="demo-code">123456</span></span>' +
+            '            </div>' +
+            '            <button type="button" class="btn btn-secondary btn-sm" data-action="fill-demo">' +
+            iconSvg('key', 'icon-sm') +
+            '              <span>Bilgileri Doldur</span>' +
+            '            </button>' +
+            '          </div>' +
+            '        </div>' +
+            '      </div>' +
+            '    </div>' +
+            '  </main>' +
+            '</div>'
+          );
+        }
+
+        function renderSidebarInnerHtml(counts, pinnedCount) {
+          var catItems = MATERIAL_CATEGORIES.map(function (cat) {
+            var active = state.selectedCategory === cat && !state.onlyPinned;
+            return (
+              '<button type="button" class="nav-item' +
+              (active ? ' is-active' : '') +
+              '" data-action="select-category" data-category="' +
+              escapeHtml(cat) +
+              '">' +
+              '  <span class="nav-item-label">' +
+              iconSvg(CATEGORY_ICON_MAP[cat] || 'fileText', 'icon-sm') +
+              '    <span>' +
+              escapeHtml(cat) +
+              '</span>' +
+              '  </span>' +
+              '  <span class="nav-count tabular-nums">' +
+              (counts[cat] || 0) +
+              '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          return (
+            '<nav class="sidebar-nav" aria-label="Kategori filtresi">' +
+            '  <div class="nav-group">' +
+            '    <p class="nav-group-label">Hızlı Görünüm</p>' +
+            '    <button type="button" class="nav-item' +
+            (state.selectedCategory === 'Tümü' && !state.onlyPinned ? ' is-active' : '') +
+            '" data-action="select-category" data-category="Tümü">' +
+            '      <span class="nav-item-label">' +
+            iconSvg('layers', 'icon-sm') +
+            '<span>Tüm Materyaller</span></span>' +
+            '      <span class="nav-count tabular-nums">' +
+            state.materials.length +
+            '</span>' +
+            '    </button>' +
+            '    <button type="button" class="nav-item' +
+            (state.onlyPinned ? ' is-pinned-active' : '') +
+            '" data-action="select-pinned-view">' +
+            '      <span class="nav-item-label" style="color:' +
+            (state.onlyPinned ? 'inherit' : '') +
+            '">' +
+            '<span style="color:var(--amber);display:inline-flex">' +
+            iconSvg(state.onlyPinned ? 'starFilled' : 'star', 'icon-sm') +
+            '</span><span>Sabitlenenler</span></span>' +
+            '      <span class="nav-count tabular-nums">' +
+            pinnedCount +
+            '</span>' +
+            '    </button>' +
+            '  </div>' +
+            '  <div class="nav-group">' +
+            '    <p class="nav-group-label">Kategoriler</p>' +
+            catItems +
+            '  </div>' +
+            '</nav>' +
+            '<div class="sidebar-footer">' +
+            '  <div>' +
+            '    <p class="teacher-meta-name">' +
+            escapeHtml(state.session.displayName) +
+            '</p>' +
+            '    <p class="teacher-meta-branch">' +
+            escapeHtml(state.session.branch) +
+            '</p>' +
+            '  </div>' +
+            '  <div class="backup-actions">' +
+            '    <button type="button" class="btn btn-secondary" data-action="export-backup" title="Arşivi JSON olarak dışa aktar">' +
+            iconSvg('download', 'icon-sm') +
+            '<span>Yedekle</span></button>' +
+            '    <button type="button" class="btn btn-secondary" data-action="trigger-import" title="JSON yedekten içe aktar">' +
+            iconSvg('upload', 'icon-sm') +
+            '<span>Yükle</span></button>' +
+            '    <button type="button" class="btn btn-secondary btn-reset-icon" data-action="open-reset" title="Örnek MEB materyallerine sıfırla" aria-label="Örnek materyallere sıfırla">' +
+            iconSvg('rotateCcw', 'icon-sm') +
+            '</button>' +
+            '  </div>' +
+            '</div>'
+          );
+        }
+
+        function renderCardHtml(mat) {
+          var safeUrl = sanitizeExternalUrl(mat.url);
+          var isLocal = mat.resourceType === 'local_file';
+          var hostLabel = !isLocal && safeUrl ? getShortHost(safeUrl) : mat.localFileName || '';
+          var isCopied = state.copiedCardId === mat.id;
+          var tagsStr = (mat.tags || [])
+            .map(function (t) {
+              return '#' + t;
+            })
+            .join('   ');
+
+          var launchBtn =
+            !isLocal && safeUrl
+              ? '<a href="' +
+                escapeHtml(safeUrl) +
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-primary">' +
+                iconSvg(mat.resourceType === 'webapp' ? 'play' : 'externalLink', 'icon-sm') +
+                '<span>Aç / Başlat</span></a>'
+              : '<button type="button" class="btn btn-primary" data-action="preview-material" data-id="' +
+                escapeHtml(mat.id) +
+                '">' +
+                iconSvg('play', 'icon-sm') +
+                '<span>Aç / Başlat</span></button>';
+
+          return (
+            '<article class="material-card">' +
+            '  <div class="card-body">' +
+            '    <div class="card-kicker-row">' +
+            '      <div class="card-meta-line">' +
+            '        <span class="card-meta-cat">' +
+            escapeHtml(mat.category) +
+            '</span>' +
+            '        <span class="meta-sep" aria-hidden="true">·</span>' +
+            '        <span>' +
+            escapeHtml(mat.grade) +
+            '</span>' +
+            (!state.boardMode
+              ? '        <span class="meta-sep" aria-hidden="true">·</span>' +
+                '        <span>' +
+                escapeHtml(RESOURCE_TYPE_LABELS[mat.resourceType] || mat.resourceType) +
+                '</span>'
+              : '') +
+            '      </div>' +
+            '      <button type="button" class="pin-btn' +
+            (mat.isPinned ? ' is-pinned' : '') +
+            '" data-action="toggle-pin" data-id="' +
+            escapeHtml(mat.id) +
+            '" aria-pressed="' +
+            String(!!mat.isPinned) +
+            '" aria-label="' +
+            (mat.isPinned ? 'Sabitlemeyi kaldır' : 'Üste sabitle') +
+            '" title="' +
+            (mat.isPinned ? 'Sabitlendi (kaldırmak için dokunun)' : 'Haftalık derslere sabitle') +
+            '">' +
+            iconSvg(mat.isPinned ? 'starFilled' : 'star', state.boardMode ? 'icon-lg' : 'icon-sm') +
+            '      </button>' +
+            '    </div>' +
+            '    <h3 class="card-title">' +
+            escapeHtml(mat.title) +
+            '</h3>' +
+            '    <p class="card-desc">' +
+            escapeHtml(mat.description) +
+            '</p>' +
+            (!state.boardMode
+              ? '    <div class="card-details">' +
+                (tagsStr ? '      <p class="card-tags">' + escapeHtml(tagsStr) + '</p>' : '') +
+                '      <div class="card-source-row">' +
+                '        <span class="card-host">' +
+                escapeHtml(hostLabel) +
+                '</span>' +
+                '        <span class="tabular-nums">' +
+                escapeHtml(formatTurkishDate(mat.updatedAt)) +
+                '</span>' +
+                '      </div>' +
+                '    </div>'
+              : '') +
+            '  </div>' +
+            '  <div class="card-actions">' +
+            '    <div class="card-actions-primary">' +
+            launchBtn +
+            '      <button type="button" class="btn btn-secondary" data-action="preview-material" data-id="' +
+            escapeHtml(mat.id) +
+            '">' +
+            iconSvg('eye', 'icon-sm') +
+            '        <span>Önizle</span>' +
+            '      </button>' +
+            '      <button type="button" class="btn btn-secondary" data-action="copy-link" data-id="' +
+            escapeHtml(mat.id) +
+            '">' +
+            (isCopied
+              ? '<span style="color:var(--success);display:inline-flex">' +
+                iconSvg('check', 'icon-sm') +
+                '</span><span class="copied-label">Kopyalandı</span>'
+              : iconSvg('copy', 'icon-sm') +
+                '<span class="' +
+                (state.boardMode ? 'hide-xs' : '') +
+                '">Linki Kopyala</span>') +
+            '      </button>' +
+            '    </div>' +
+            (!state.boardMode
+              ? '    <div class="card-actions-manage">' +
+                '      <button type="button" class="manage-btn" data-action="edit-material" data-id="' +
+                escapeHtml(mat.id) +
+                '" title="Düzenle" aria-label="Düzenle">' +
+                iconSvg('pencil', 'icon-sm') +
+                '</button>' +
+                '      <button type="button" class="manage-btn is-delete" data-action="delete-material" data-id="' +
+                escapeHtml(mat.id) +
+                '" title="Sil" aria-label="Sil">' +
+                iconSvg('trash', 'icon-sm') +
+                '</button>' +
+                '    </div>'
+              : '') +
+            '  </div>' +
+            '</article>'
+          );
+        }
+
+        function renderFormModalHtml() {
+          var f = state.formModal;
+          if (!f) return '';
+          var selectedOpt =
+            RESOURCE_OPTIONS.find(function (o) {
+              return o.type === f.resourceType;
+            }) || RESOURCE_OPTIONS[0];
+
+          var categoryOptions = MATERIAL_CATEGORIES.map(function (c) {
+            return (
+              '<option value="' +
+              escapeHtml(c) +
+              '"' +
+              (f.category === c ? ' selected' : '') +
+              '>' +
+              escapeHtml(c) +
+              '</option>'
+            );
+          }).join('');
+
+          var gradeOptions = GRADE_LEVELS.map(function (g) {
+            return (
+              '<option value="' +
+              escapeHtml(g) +
+              '"' +
+              (f.grade === g ? ' selected' : '') +
+              '>' +
+              escapeHtml(g) +
+              '</option>'
+            );
+          }).join('');
+
+          var resourceButtons = RESOURCE_OPTIONS.map(function (opt) {
+            return (
+              '<button type="button" class="resource-type-btn' +
+              (f.resourceType === opt.type ? ' is-active' : '') +
+              '" data-action="set-resource-type" data-type="' +
+              opt.type +
+              '">' +
+              iconSvg(opt.icon, 'icon-sm') +
+              '<span>' +
+              escapeHtml(opt.label) +
+              '</span></button>'
+            );
+          }).join('');
+
+          return (
+            '<div class="modal-backdrop" data-action="close-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mat-form-title">' +
+            '  <div class="modal-dialog">' +
+            '    <div class="modal-header">' +
+            '      <h2 id="mat-form-title" class="modal-title">' +
+            (f.editingId ? 'Materyali Düzenle' : 'Yeni Materyal Ekle') +
+            '</h2>' +
+            '      <button type="button" class="btn btn-secondary btn-icon" data-action="close-form-modal" aria-label="Pencereyi kapat">' +
+            iconSvg('x') +
+            '</button>' +
+            '    </div>' +
+            '    <form id="material-form" class="modal-body" novalidate>' +
+            (f.error
+              ? '<div class="alert-error" role="alert">' +
+                iconSvg('alertCircle') +
+                '<span>' +
+                escapeHtml(f.error) +
+                '</span></div>'
+              : '') +
+            '      <div class="field">' +
+            '        <label for="f-title" class="field-label">Materyal Başlığı</label>' +
+            '        <input id="f-title" type="text" class="text-input" placeholder="Örn: 6. Sınıf Scratch Döngüler Çalışma Kağıdı" value="' +
+            escapeHtml(f.title) +
+            '" />' +
+            '      </div>' +
+            '      <div class="form-grid-2">' +
+            '        <div class="field">' +
+            '          <label for="f-category" class="field-label">Kategori</label>' +
+            '          <select id="f-category" class="select-input">' +
+            categoryOptions +
+            '</select>' +
+            '        </div>' +
+            '        <div class="field">' +
+            '          <label for="f-grade" class="field-label">Sınıf Düzeyi</label>' +
+            '          <select id="f-grade" class="select-input">' +
+            gradeOptions +
+            '</select>' +
+            '        </div>' +
+            '      </div>' +
+            '      <div class="field">' +
+            '        <span class="field-label">Dosya / Bağlantı Tipi</span>' +
+            '        <div class="resource-type-grid">' +
+            resourceButtons +
+            '</div>' +
+            '        <p class="resource-hint">' +
+            escapeHtml(selectedOpt.hint) +
+            '</p>' +
+            '      </div>' +
+            (f.resourceType === 'local_file'
+              ? '<div class="field">' +
+                '  <span class="field-label">Yerel Dosya Seç (Maks. 2 MB)</span>' +
+                '  <label for="f-local-file" class="file-dropzone">' +
+                '    <span style="color:var(--accent-text);display:inline-flex">' +
+                iconSvg('fileUp', 'icon-lg') +
+                '</span>' +
+                (f.localFileName
+                  ? '<strong>' +
+                    escapeHtml(f.localFileName) +
+                    '</strong><span class="resource-hint">Değiştirmek için başka bir dosya seçin</span>'
+                  : '<strong>Dosya seçmek için dokunun veya tıklayın</strong><span class="resource-hint">PDF, PNG/JPG, Python (.py), Arduino (.ino), HTML, TXT</span>') +
+                '    <input id="f-local-file" type="file" class="sr-only" accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.txt,.md,.py,.ino,.html,.css,.js,.json,.csv" />' +
+                '  </label>' +
+                '</div>'
+              : '<div class="field">' +
+                '  <label for="f-url" class="field-label">Bağlantı Adresi (URL)</label>' +
+                '  <input id="f-url" type="url" class="text-input font-mono" placeholder="' +
+                escapeHtml(selectedOpt.placeholder) +
+                '" value="' +
+                escapeHtml(f.url) +
+                '" />' +
+                '</div>') +
+            '      <div class="field">' +
+            '        <label for="f-desc" class="field-label">Açıklama</label>' +
+            '        <textarea id="f-desc" class="textarea-input" placeholder="Materyalin kazanımını, kullanım notlarını veya ders akışındaki yerini kısaca yazın...">' +
+            escapeHtml(f.description) +
+            '</textarea>' +
+            '      </div>' +
+            '      <div class="field">' +
+            '        <label for="f-tags" class="field-label">Etiketler (virgülle ayırın)</label>' +
+            '        <input id="f-tags" type="text" class="text-input" placeholder="Örn: Python, Arduino, Scratch, Yapay Zeka, MEB" value="' +
+            escapeHtml(f.tagsText) +
+            '" />' +
+            '      </div>' +
+            '      <label class="checkbox-row">' +
+            '        <input id="f-pinned" type="checkbox" ' +
+            (f.isPinned ? 'checked' : '') +
+            ' />' +
+            '        <span style="color:var(--amber);display:inline-flex">' +
+            iconSvg(f.isPinned ? 'starFilled' : 'star', 'icon-sm') +
+            '</span>' +
+            '        <span>Favorilere ekle ve listenin en üstüne sabitle</span>' +
+            '      </label>' +
+            '      <div class="modal-footer" style="padding:14px 0 0;margin-top:4px">' +
+            '        <button type="button" class="btn btn-secondary" data-action="close-form-modal">İptal</button>' +
+            '        <button type="submit" class="btn btn-primary">' +
+            (f.editingId ? 'Değişiklikleri Kaydet' : 'Materyali Kaydet') +
+            '</button>' +
+            '      </div>' +
+            '    </form>' +
+            '  </div>' +
+            '</div>'
+          );
+        }
+
+        function renderPreviewModalHtml() {
+          if (!state.previewId) return '';
+          var mat = state.materials.find(function (m) {
+            return m.id === state.previewId;
+          });
+          if (!mat) return '';
+
+          var isLocal = mat.resourceType === 'local_file';
+          var safeUrl = sanitizeExternalUrl(mat.url);
+          var embedUrl = safeUrl ? getEmbedPreviewUrl(safeUrl) : '';
+          var isImage = isImageResource(mat);
+          var isPdf = isPdfResource(mat);
+          var isText = isTextOrCodeLocalFile(mat);
+          var decodedText = isText && mat.localFileData ? decodeDataUrlText(mat.localFileData) : '';
+
+          var stageHtml = '';
+          if (isImage && (mat.localFileData || safeUrl)) {
+            stageHtml =
+              '<div class="preview-image-wrap"><img src="' +
+              escapeHtml(mat.localFileData || safeUrl) +
+              '" alt="' +
+              escapeHtml(mat.title) +
+              '" referrerpolicy="no-referrer" /></div>';
+          } else if (isText && decodedText) {
+            stageHtml =
+              '<div class="preview-code-wrap">' +
+              '  <div class="preview-code-header">' +
+              '    <span class="font-mono" style="font-size:0.85rem;font-weight:600">' +
+              escapeHtml(mat.localFileName || 'dosya.txt') +
+              '</span>' +
+              '    <button type="button" class="btn btn-secondary btn-sm" data-action="copy-preview-code">' +
+              (state.copiedCode
+                ? '<span style="color:var(--success);display:inline-flex">' +
+                  iconSvg('check', 'icon-sm') +
+                  '</span><span>Kopyalandı</span>'
+                : iconSvg('copy', 'icon-sm') + '<span>İçeriği Kopyala</span>') +
+              '    </button>' +
+              '  </div>' +
+              '  <pre class="preview-code-pre font-mono">' +
+              escapeHtml(decodedText) +
+              '</pre>' +
+              '</div>';
+          } else if (isLocal && isPdf && mat.localFileData) {
+            stageHtml =
+              '<iframe class="preview-iframe" src="' +
+              escapeHtml(mat.localFileData) +
+              '" title="' +
+              escapeHtml(mat.title) +
+              '"></iframe>';
+          } else if (!isLocal && embedUrl) {
+            stageHtml =
+              '<div class="preview-notice">' +
+              iconSvg('info', 'icon-sm') +
+              '<span>Bazı harici web siteleri güvenlik gereği çerçeve içi önizlemeyi kısıtlayabilir. İçerik görünmezse Yeni Sekmede Aç butonunu kullanabilirsiniz.</span>' +
+              '</div>' +
+              '<iframe class="preview-iframe" src="' +
+              escapeHtml(embedUrl) +
+              '" title="' +
+              escapeHtml(mat.title) +
+              '" sandbox="allow-same-origin allow-scripts allow-popups allow-forms" referrerpolicy="no-referrer"></iframe>';
+          } else {
+            stageHtml =
+              '<div class="empty-state" style="margin:32px;border-radius:14px">' +
+              '  <p style="font-weight:700">Bu dosya türü için doğrudan çerçeve önizlemesi desteklenmiyor.</p>' +
+              '  <p style="font-size:0.875rem;color:var(--text-secondary)">Dosyayı indirerek veya yeni sekmede açarak dersinizde kullanabilirsiniz.</p>' +
+              '</div>';
+          }
+
+          return (
+            '<div class="modal-backdrop" data-action="close-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="preview-title">' +
+            '  <div class="modal-dialog modal-preview' +
+            (state.previewExpanded ? ' is-expanded' : '') +
+            '">' +
+            '    <div class="modal-header">' +
+            '      <div style="min-width:0">' +
+            '        <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:2px">' +
+            escapeHtml(mat.category) +
+            ' · ' +
+            escapeHtml(mat.grade) +
+            ' · ' +
+            escapeHtml(RESOURCE_TYPE_LABELS[mat.resourceType] || mat.resourceType) +
+            '</p>' +
+            '        <h2 id="preview-title" class="modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+            escapeHtml(mat.title) +
+            '</h2>' +
+            '      </div>' +
+            '      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">' +
+            (!isLocal && safeUrl
+              ? '<a href="' +
+                escapeHtml(safeUrl) +
+                '" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">' +
+                iconSvg('externalLink', 'icon-sm') +
+                '<span class="hide-xs">Yeni Sekmede Aç</span></a>'
+              : '') +
+            (isLocal && mat.localFileData
+              ? '<a href="' +
+                escapeHtml(mat.localFileData) +
+                '" download="' +
+                escapeHtml(mat.localFileName || 'materyal') +
+                '" class="btn btn-primary btn-sm">' +
+                iconSvg('download', 'icon-sm') +
+                '<span class="hide-xs">Dosyayı İndir</span></a>'
+              : '') +
+            '        <button type="button" class="btn btn-secondary btn-icon" data-action="toggle-preview-expand" title="' +
+            (state.previewExpanded ? 'Küçült' : 'Akıllı tahta için tam ekran büyüt') +
+            '" aria-label="Büyüt veya küçült">' +
+            iconSvg(state.previewExpanded ? 'minimize' : 'maximize', 'icon-sm') +
+            '</button>' +
+            '        <button type="button" class="btn btn-secondary btn-icon" data-action="close-preview" aria-label="Önizlemeyi kapat">' +
+            iconSvg('x') +
+            '</button>' +
+            '      </div>' +
+            '    </div>' +
+            '    <div class="preview-summary">' +
+            '      <span>' +
+            escapeHtml(mat.description) +
+            '</span>' +
+            '      <span class="tabular-nums" style="font-size:0.75rem;color:var(--text-muted)">Güncelleme: ' +
+            escapeHtml(formatTurkishDate(mat.updatedAt)) +
+            '</span>' +
+            '    </div>' +
+            '    <div class="preview-stage">' +
+            stageHtml +
+            '</div>' +
+            '  </div>' +
+            '</div>'
+          );
+        }
+
+        function renderDeleteModalHtml() {
+          if (!state.deleteId) return '';
+          var mat = state.materials.find(function (m) {
+            return m.id === state.deleteId;
+          });
+          if (!mat) return '';
+          return (
+            '<div class="modal-backdrop" data-action="close-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="del-title">' +
+            '  <div class="modal-dialog modal-sm">' +
+            '    <div class="modal-body">' +
+            '      <div class="confirm-header">' +
+            '        <div class="confirm-icon">' +
+            iconSvg('alertTriangle') +
+            '</div>' +
+            '        <div>' +
+            '          <h2 id="del-title" class="modal-title" style="margin-bottom:6px">Materyali Silmek İstiyor musunuz?</h2>' +
+            '          <p style="font-size:0.875rem;color:var(--text-secondary)"><strong>' +
+            escapeHtml(mat.title) +
+            '</strong> arşivinizden kalıcı olarak kaldırılacaktır. Bu işlem geri alınamaz.</p>' +
+            '        </div>' +
+            '      </div>' +
+            '    </div>' +
+            '    <div class="modal-footer">' +
+            '      <button type="button" class="btn btn-secondary" data-action="close-delete">Vazgeç</button>' +
+            '      <button type="button" class="btn btn-danger" data-action="confirm-delete">Evet, Materyali Sil</button>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>'
+          );
+        }
+
+        function renderResetModalHtml() {
+          if (!state.resetConfirmOpen) return '';
+          return (
+            '<div class="modal-backdrop" data-action="close-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-title">' +
+            '  <div class="modal-dialog modal-sm">' +
+            '    <div class="modal-body">' +
+            '      <h2 id="reset-title" class="modal-title">Örnek Materyallere Sıfırlansın mı?</h2>' +
+            '      <p style="font-size:0.875rem;color:var(--text-secondary)">Mevcut yerel listeniz yerine başlangıçtaki örnek MEB Bilişim Teknolojileri materyalleri yeniden yüklenecektir. İsterseniz önce Yedekle butonunu kullanabilirsiniz.</p>' +
+            '    </div>' +
+            '    <div class="modal-footer">' +
+            '      <button type="button" class="btn btn-secondary" data-action="close-reset">Vazgeç</button>' +
+            '      <button type="button" class="btn btn-primary" data-action="confirm-reset">Evet, Sıfırla</button>' +
+            '    </div>' +
+            '  </div>' +
+            '</div>'
+          );
+        }
+
+        function renderToastsHtml() {
+          if (state.toasts.length === 0) return '<div id="toast-root" class="toast-stack" aria-live="polite"></div>';
+          return (
+            '<div id="toast-root" class="toast-stack" aria-live="polite">' +
+            state.toasts
+              .map(function (t) {
+                var color =
+                  t.variant === 'success'
+                    ? 'var(--success)'
+                    : t.variant === 'error'
+                    ? 'var(--danger)'
+                    : 'var(--accent-text)';
+                var ico =
+                  t.variant === 'success'
+                    ? 'checkCircle'
+                    : t.variant === 'error'
+                    ? 'alertCircle'
+                    : 'info';
+                return (
+                  '<div class="toast-item" role="status">' +
+                  '  <div class="toast-left">' +
+                  '    <span style="color:' +
+                  color +
+                  ';display:inline-flex">' +
+                  iconSvg(ico) +
+                  '</span>' +
+                  '    <span>' +
+                  escapeHtml(t.text) +
+                  '</span>' +
+                  '  </div>' +
+                  '  <button type="button" class="manage-btn" data-action="dismiss-toast" data-id="' +
+                  escapeHtml(t.id) +
+                  '" aria-label="Bildirimi kapat">' +
+                  iconSvg('x', 'icon-sm') +
+                  '</button>' +
+                  '</div>'
+                );
+              })
+              .join('') +
+            '</div>'
+          );
+        }
+
+        function renderToastsOnly() {
+          var existing = document.getElementById('toast-root');
+          if (!existing) {
+            render();
+            return;
+          }
+          var temp = document.createElement('div');
+          temp.innerHTML = renderToastsHtml();
+          existing.replaceWith(temp.firstElementChild);
+        }
+
+        function renderAppHtml() {
+          var counts = getCategoryCounts();
+          var pinnedTotal = state.materials.filter(function (m) {
+            return m.isPinned;
+          }).length;
+          var filtered = getFilteredMaterials();
+          var pinnedList = filtered.filter(function (m) {
+            return m.isPinned;
+          });
+          var regularList = filtered.filter(function (m) {
+            return !m.isPinned;
+          });
+
+          var hasActiveFilters =
+            state.selectedCategory !== 'Tümü' ||
+            state.selectedGrade !== 'Tümü' ||
+            state.searchQuery.trim().length > 0 ||
+            state.onlyPinned;
+
+          var heading = state.onlyPinned
+            ? 'Sabitlenen Ders Materyalleri'
+            : state.selectedCategory === 'Tümü'
+            ? 'Tüm Ders Materyalleri'
+            : state.selectedCategory;
+
+          var gradeButtons = ['Tümü']
+            .concat(GRADE_LEVELS)
+            .map(function (g) {
+              return (
+                '<button type="button" class="filter-tab' +
+                (state.selectedGrade === g ? ' is-active' : '') +
+                '" data-action="select-grade" data-grade="' +
+                escapeHtml(g) +
+                '">' +
+                escapeHtml(g === 'Tümü' ? 'Tüm Sınıflar' : g) +
+                '</button>'
+              );
+            })
+            .join('');
+
+          var boardCategoryBar = state.boardMode
+            ? '<div class="chip-strip" role="group" aria-label="Kategori hızlı filtresi">' +
+              ['Tümü']
+                .concat(MATERIAL_CATEGORIES)
+                .map(function (cat) {
+                  var active = state.selectedCategory === cat && !state.onlyPinned;
+                  return (
+                    '<button type="button" class="filter-tab cat-tab' +
+                    (active ? ' is-active' : '') +
+                    '" data-action="select-category" data-category="' +
+                    escapeHtml(cat) +
+                    '">' +
+                    escapeHtml(cat) +
+                    '</button>'
+                  );
+                })
+                .join('') +
+              '</div>'
+            : '';
+
+          var listContentHtml = '';
+          if (filtered.length === 0) {
+            listContentHtml =
+              '<div class="empty-state">' +
+              '  <div class="empty-icon">' +
+              iconSvg('folderSearch', 'icon-lg') +
+              '</div>' +
+              '  <h2 style="font-size:1.15rem;font-weight:700">Eşleşen materyal bulunamadı</h2>' +
+              '  <p style="font-size:0.9rem;color:var(--text-secondary);max-width:440px">Arama kelimenizi veya sınıf/kategori filtrelerinizi değiştirin ya da arşivinize yeni bir ders materyali ekleyin.</p>' +
+              '  <div class="empty-actions">' +
+              (hasActiveFilters
+                ? '<button type="button" class="btn btn-secondary" data-action="clear-filters">' +
+                  iconSvg('rotateCcw', 'icon-sm') +
+                  '<span>Filtreleri Temizle</span></button>'
+                : '') +
+              '    <button type="button" class="btn btn-primary" data-action="open-new-material">' +
+              iconSvg('plus', 'icon-sm') +
+              '<span>Yeni Materyal Ekle</span></button>' +
+              '  </div>' +
+              '</div>';
+          } else if (!state.onlyPinned && pinnedList.length > 0 && regularList.length > 0) {
+            listContentHtml =
+              '<div class="materials-sections">' +
+              '  <section aria-label="Sabitlenen materyaller">' +
+              '    <div class="section-heading-row">' +
+              '      <span style="color:var(--amber);display:inline-flex">' +
+              iconSvg('starFilled', 'icon-sm') +
+              '</span>' +
+              '      <span>Sabitlenenler</span>' +
+              '      <span class="section-heading-count tabular-nums">(' +
+              pinnedList.length +
+              ')</span>' +
+              '    </div>' +
+              '    <div class="cards-grid">' +
+              pinnedList.map(renderCardHtml).join('') +
+              '</div>' +
+              '  </section>' +
+              '  <section aria-label="Arşivdeki diğer materyaller">' +
+              '    <div class="section-heading-row">' +
+              '      <span>Arşiv Listesi</span>' +
+              '      <span class="section-heading-count tabular-nums">(' +
+              regularList.length +
+              ')</span>' +
+              '    </div>' +
+              '    <div class="cards-grid">' +
+              regularList.map(renderCardHtml).join('') +
+              '</div>' +
+              '  </section>' +
+              '</div>';
+          } else {
+            listContentHtml =
+              '<div class="cards-grid">' + filtered.map(renderCardHtml).join('') + '</div>';
+          }
+
+          var sidebarHtml = renderSidebarInnerHtml(counts, pinnedTotal);
+
+          return (
+            '<div class="app-shell">' +
+            '  <header class="topbar">' +
+            '    <div class="topbar-inner">' +
+            '      <div class="topbar-left">' +
+            '        <button type="button" class="btn btn-secondary btn-icon menu-trigger" data-action="open-drawer" aria-label="Kategorileri aç">' +
+            iconSvg('menu') +
+            '</button>' +
+            '        <div class="brand">' +
+            '          <div class="brand-mark">' +
+            iconSvg('bookOpen') +
+            '</div>' +
+            '          <span class="brand-name">BilişimArşiv</span>' +
+            '        </div>' +
+            '      </div>' +
+            '      <div class="topbar-right">' +
+            '        <button type="button" class="btn btn-subtle board-toggle-btn' +
+            (state.boardMode ? ' is-active' : '') +
+            '" data-action="toggle-board-mode" aria-pressed="' +
+            String(state.boardMode) +
+            '" title="Akıllı Tahta Modu (büyük yazı ve yüksek kontrast)">' +
+            iconSvg('monitor', 'icon-sm') +
+            '          <span class="hide-xs">Tahta Modu</span>' +
+            '          <span class="status-tag">' +
+            (state.boardMode ? 'Açık' : 'Kapalı') +
+            '</span>' +
+            '        </button>' +
+            '        <button type="button" class="btn btn-secondary btn-icon" data-action="toggle-theme" title="' +
+            (state.theme === 'dark' ? 'Aydınlık Temaya Geç' : 'Karanlık Temaya Geç') +
+            '" aria-label="Tema değiştir">' +
+            iconSvg(state.theme === 'dark' ? 'sun' : 'moon', 'icon-sm') +
+            '</button>' +
+            '        <button type="button" class="btn btn-primary" data-action="open-new-material">' +
+            iconSvg('plus', 'icon-sm') +
+            '          <span class="hide-xs">Yeni Materyal</span>' +
+            '        </button>' +
+            '        <button type="button" class="btn btn-danger-ghost" data-action="logout" title="Oturumu kapat" aria-label="Çıkış yap">' +
+            iconSvg('logOut', 'icon-sm') +
+            '          <span class="hide-xs">Çıkış</span>' +
+            '        </button>' +
+            '      </div>' +
+            '    </div>' +
+            '  </header>' +
+            '  <div class="workspace">' +
+            '    <aside class="sidebar-desktop"><div class="sidebar-sticky">' +
+            sidebarHtml +
+            '</div></aside>' +
+            '    <main class="main-content">' +
+            '      <div class="page-header">' +
+            '        <div>' +
+            '          <h1 class="page-title">' +
+            escapeHtml(heading) +
+            '</h1>' +
+            (!state.boardMode
+              ? '<p class="page-subtitle">' +
+                (state.selectedGrade === 'Tümü'
+                  ? 'Tüm sınıf düzeylerindeki Bilişim Teknolojileri, Robotik ve Yapay Zeka kaynaklarınız.'
+                  : escapeHtml(state.selectedGrade) + ' düzeyine ait filtrelenmiş ders materyalleri.') +
+                '</p>'
+              : '') +
+            '        </div>' +
+            (state.boardMode
+              ? '<p class="board-indicator">Akıllı Tahta Görünümü · Yüksek Kontrast</p>'
+              : '') +
+            '      </div>' +
+            '      <section class="toolbar" aria-label="Arama ve filtreleme">' +
+            '        <div class="toolbar-top">' +
+            '          <div class="search-wrap">' +
+            '            <span class="input-icon" style="top:50%;transform:translateY(-50%)">' +
+            iconSvg('search') +
+            '</span>' +
+            '            <input id="search-input" type="search" class="search-input" placeholder="' +
+            (state.boardMode
+              ? 'Ders materyali veya konu ara (Python, Arduino, Scratch...)'
+              : 'Başlık, açıklama veya etiket ara... (örn: Python, Arduino, Scratch, Yapay Zeka)') +
+            '" value="' +
+            escapeHtml(state.searchQuery) +
+            '" aria-label="Materyal ara" />' +
+            (state.searchQuery
+              ? '<button type="button" class="input-action-btn" style="top:50%;transform:translateY(-50%)" data-action="clear-search" aria-label="Aramayı temizle">' +
+                iconSvg('x') +
+                '</button>'
+              : '') +
+            '          </div>' +
+            '          <button type="button" class="btn btn-secondary pin-filter-btn' +
+            (state.onlyPinned ? ' is-active' : '') +
+            '" data-action="toggle-only-pinned" aria-pressed="' +
+            String(state.onlyPinned) +
+            '">' +
+            '            <span style="color:var(--amber);display:inline-flex">' +
+            iconSvg(state.onlyPinned ? 'starFilled' : 'star', 'icon-sm') +
+            '</span>' +
+            '            <span>Sabitlenenler</span>' +
+            '          </button>' +
+            '        </div>' +
+            boardCategoryBar +
+            '        <div class="filter-row">' +
+            '          <div class="chip-strip" role="group" aria-label="Sınıf düzeyi filtresi">' +
+            gradeButtons +
+            '</div>' +
+            '          <div class="toolbar-meta">' +
+            '            <span id="result-count-label" class="result-count tabular-nums">' +
+            filtered.length +
+            ' materyal</span>' +
+            (hasActiveFilters
+              ? '<button type="button" class="clear-filters-btn" data-action="clear-filters">' +
+                iconSvg('rotateCcw', 'icon-sm') +
+                '<span>Filtreleri Temizle</span></button>'
+              : '') +
+            '          </div>' +
+            '        </div>' +
+            '      </section>' +
+            '      <div id="materials-container">' +
+            listContentHtml +
+            '</div>' +
+            '    </main>' +
+            '  </div>' +
+            (state.drawerOpen
+              ? '<div class="drawer-backdrop" data-action="close-drawer-backdrop" role="dialog" aria-modal="true" aria-label="Kategori menüsü">' +
+                '  <aside class="drawer-panel">' +
+                '    <div class="drawer-header">' +
+                '      <span>Arşiv Kategorileri</span>' +
+                '      <button type="button" class="btn btn-secondary btn-icon" data-action="close-drawer" aria-label="Menüyü kapat">' +
+                iconSvg('x') +
+                '</button>' +
+                '    </div>' +
+                sidebarHtml +
+                '  </aside>' +
+                '</div>'
+              : '') +
+            '  <input id="backup-import-input" type="file" accept="application/json,.json" class="hidden" />' +
+            renderFormModalHtml() +
+            renderPreviewModalHtml() +
+            renderDeleteModalHtml() +
+            renderResetModalHtml() +
+            '</div>'
+          );
+        }
+
+        function render(preserveSearchFocus) {
+          applyDocumentClasses();
+          var activeId = preserveSearchFocus && document.activeElement ? document.activeElement.id : null;
+          var selStart =
+            activeId === 'search-input' && document.activeElement
+              ? document.activeElement.selectionStart
+              : null;
+
+          rootEl.innerHTML = (state.session ? renderAppHtml() : renderLoginHtml()) + renderToastsHtml();
+
+          if (activeId === 'search-input') {
+            var searchEl = document.getElementById('search-input');
+            if (searchEl) {
+              searchEl.focus();
+              if (typeof selStart === 'number') {
+                searchEl.setSelectionRange(selStart, selStart);
+              }
+            }
+          }
+        }
+
+        /* =========================================================
+         * 7. OLAY YÖNETİMİ (EVENT DELEGATION)
+         * ========================================================= */
+        function syncFormFieldsFromDom() {
+          if (!state.formModal) return;
+          var t = document.getElementById('f-title');
+          var c = document.getElementById('f-category');
+          var g = document.getElementById('f-grade');
+          var u = document.getElementById('f-url');
+          var d = document.getElementById('f-desc');
+          var tg = document.getElementById('f-tags');
+          var p = document.getElementById('f-pinned');
+          if (t) state.formModal.title = t.value;
+          if (c) state.formModal.category = c.value;
+          if (g) state.formModal.grade = g.value;
+          if (u) state.formModal.url = u.value;
+          if (d) state.formModal.description = d.value;
+          if (tg) state.formModal.tagsText = tg.value;
+          if (p) state.formModal.isPinned = p.checked;
+        }
+
+        function openFormModal(mat) {
+          if (mat) {
+            state.formModal = {
+              editingId: mat.id,
+              title: mat.title,
+              category: mat.category,
+              grade: mat.grade,
+              description: mat.description,
+              resourceType: mat.resourceType,
+              url: mat.url || '',
+              localFileName: mat.localFileName || '',
+              localFileMime: mat.localFileMime || '',
+              localFileData: mat.localFileData || '',
+              tagsText: (mat.tags || []).join(', '),
+              isPinned: !!mat.isPinned,
+              error: '',
+            };
+          } else {
+            state.formModal = {
+              editingId: null,
+              title: '',
+              category: 'Çalışma Kağıtları',
+              grade: '5. Sınıf',
+              description: '',
+              resourceType: 'drive',
+              url: '',
+              localFileName: '',
+              localFileMime: '',
+              localFileData: '',
+              tagsText: '',
+              isPinned: false,
+              error: '',
+            };
+          }
+          render();
+        }
+
+        function exportBackup() {
+          try {
+            var json = JSON.stringify(state.materials, null, 2);
+            var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'bilisim-arsiv-yedek-' + new Date().toISOString().slice(0, 10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            pushToast('Arşiv yedeği JSON dosyası olarak indirildi.', 'success');
+          } catch (e) {
+            pushToast('Yedek dosyası oluşturulamadı.', 'error');
+          }
+        }
+
+        rootEl.addEventListener('click', function (e) {
+          var target = e.target.closest('[data-action]');
+          if (!target) return;
+          var action = target.getAttribute('data-action');
+
+          if (action === 'close-modal-backdrop' && e.target !== target) return;
+          if (action === 'close-drawer-backdrop' && e.target !== target) return;
+
+          switch (action) {
+            case 'toggle-theme':
+              state.theme = state.theme === 'dark' ? 'light' : 'dark';
+              render();
+              break;
+
+            case 'toggle-password':
+              var uEl = document.getElementById('login-username');
+              var pEl = document.getElementById('login-password');
+              var rEl = document.getElementById('login-remember');
+              if (uEl) state.loginUsername = uEl.value;
+              if (pEl) state.loginPassword = pEl.value;
+              if (rEl) state.loginRemember = rEl.checked;
+              state.showPassword = !state.showPassword;
+              render();
+              break;
+
+            case 'fill-demo':
+              state.loginUsername = DEFAULT_CREDENTIALS.username;
+              state.loginPassword = DEFAULT_CREDENTIALS.password;
+              state.loginError = '';
+              render();
+              break;
+
+            case 'toggle-board-mode':
+              state.boardMode = !state.boardMode;
+              render();
+              pushToast(
+                state.boardMode
+                  ? 'Akıllı Tahta Modu açıldı. Yazılar ve dokunma alanları büyütüldü.'
+                  : 'Standart masaüstü görünümüne dönüldü.',
+                'info'
+              );
+              break;
+
+            case 'logout':
+              AuthService.logout();
+              state.session = null;
+              state.drawerOpen = false;
+              state.loginError = '';
+              render();
+              pushToast('Oturum güvenle kapatıldı.', 'info');
+              break;
+
+            case 'open-drawer':
+              state.drawerOpen = true;
+              render();
+              break;
+
+            case 'close-drawer':
+            case 'close-drawer-backdrop':
+              state.drawerOpen = false;
+              render();
+              break;
+
+            case 'select-category':
+              state.selectedCategory = target.getAttribute('data-category') || 'Tümü';
+              state.onlyPinned = false;
+              state.drawerOpen = false;
+              render();
+              break;
+
+            case 'select-pinned-view':
+              state.selectedCategory = 'Tümü';
+              state.onlyPinned = true;
+              state.drawerOpen = false;
+              render();
+              break;
+
+            case 'toggle-only-pinned':
+              state.onlyPinned = !state.onlyPinned;
+              render();
+              break;
+
+            case 'select-grade':
+              state.selectedGrade = target.getAttribute('data-grade') || 'Tümü';
+              render();
+              break;
+
+            case 'clear-search':
+              state.searchQuery = '';
+              render(true);
+              break;
+
+            case 'clear-filters':
+              state.selectedCategory = 'Tümü';
+              state.selectedGrade = 'Tümü';
+              state.searchQuery = '';
+              state.onlyPinned = false;
+              render();
+              break;
+
+            case 'open-new-material':
+              openFormModal(null);
+              break;
+
+            case 'edit-material': {
+              var editId = target.getAttribute('data-id');
+              var matToEdit = state.materials.find(function (m) {
+                return m.id === editId;
+              });
+              if (matToEdit) openFormModal(matToEdit);
+              break;
+            }
+
+            case 'set-resource-type':
+              syncFormFieldsFromDom();
+              if (state.formModal) {
+                state.formModal.resourceType = target.getAttribute('data-type');
+                state.formModal.error = '';
+                render();
+              }
+              break;
+
+            case 'close-form-modal':
+              state.formModal = null;
+              render();
+              break;
+
+            case 'preview-material':
+              state.previewId = target.getAttribute('data-id');
+              state.previewExpanded = false;
+              state.copiedCode = false;
+              render();
+              break;
+
+            case 'toggle-preview-expand':
+              state.previewExpanded = !state.previewExpanded;
+              render();
+              break;
+
+            case 'close-preview':
+              state.previewId = null;
+              state.previewExpanded = false;
+              render();
+              break;
+
+            case 'copy-preview-code': {
+              var pm = state.materials.find(function (m) {
+                return m.id === state.previewId;
+              });
+              if (pm && pm.localFileData) {
+                var txt = decodeDataUrlText(pm.localFileData);
+                copyTextToClipboard(txt).then(function (ok) {
+                  if (ok) {
+                    state.copiedCode = true;
+                    render();
+                    pushToast('Dosya içeriği panoya kopyalandı.', 'success');
+                    window.setTimeout(function () {
+                      state.copiedCode = false;
+                      render();
+                    }, 1800);
+                  }
+                });
+              }
+              break;
+            }
+
+            case 'toggle-pin': {
+              var pinId = target.getAttribute('data-id');
+              var res = MaterialRepository.togglePin(pinId);
+              state.materials = res.items;
+              render();
+              if (res.item) {
+                pushToast(
+                  res.item.isPinned
+                    ? 'Materyal haftalık dersler için üste sabitlendi.'
+                    : 'Materyal sabitlemesi kaldırıldı.',
+                  'info'
+                );
+              }
+              break;
+            }
+
+            case 'copy-link': {
+              var copyId = target.getAttribute('data-id');
+              var cm = state.materials.find(function (m) {
+                return m.id === copyId;
+              });
+              if (!cm) break;
+              var isLoc = cm.resourceType === 'local_file';
+              var toCopy = isLoc
+                ? cm.title + (cm.localFileName ? ' (' + cm.localFileName + ')' : '')
+                : sanitizeExternalUrl(cm.url) || cm.url;
+              copyTextToClipboard(toCopy).then(function (ok) {
+                if (ok) {
+                  state.copiedCardId = copyId;
+                  render();
+                  pushToast(
+                    isLoc ? 'Dosya bilgisi panoya kopyalandı.' : 'Bağlantı panoya kopyalandı.',
+                    'success'
+                  );
+                  window.setTimeout(function () {
+                    if (state.copiedCardId === copyId) {
+                      state.copiedCardId = null;
+                      render();
+                    }
+                  }, 1800);
+                } else {
+                  pushToast('Panoya kopyalama başarısız oldu.', 'error');
+                }
+              });
+              break;
+            }
+
+            case 'delete-material':
+              state.deleteId = target.getAttribute('data-id');
+              render();
+              break;
+
+            case 'close-delete':
+              state.deleteId = null;
+              render();
+              break;
+
+            case 'confirm-delete': {
+              var delMat = state.materials.find(function (m) {
+                return m.id === state.deleteId;
+              });
+              state.materials = MaterialRepository.remove(state.deleteId);
+              state.deleteId = null;
+              render();
+              if (delMat) {
+                pushToast('"' + delMat.title + '" arşivden silindi.', 'info');
+              }
+              break;
+            }
+
+            case 'export-backup':
+              exportBackup();
+              break;
+
+            case 'trigger-import': {
+              var imp = document.getElementById('backup-import-input');
+              if (imp) imp.click();
+              break;
+            }
+
+            case 'open-reset':
+              state.resetConfirmOpen = true;
+              render();
+              break;
+
+            case 'close-reset':
+              state.resetConfirmOpen = false;
+              render();
+              break;
+
+            case 'confirm-reset':
+              state.materials = MaterialRepository.resetToDefaults();
+              state.resetConfirmOpen = false;
+              state.drawerOpen = false;
+              state.selectedCategory = 'Tümü';
+              state.selectedGrade = 'Tümü';
+              state.searchQuery = '';
+              state.onlyPinned = false;
+              render();
+              pushToast('Örnek MEB Bilişim materyalleri yeniden yüklendi.', 'success');
+              break;
+
+            case 'close-modal-backdrop':
+              state.formModal = null;
+              state.previewId = null;
+              state.previewExpanded = false;
+              state.deleteId = null;
+              state.resetConfirmOpen = false;
+              render();
+              break;
+
+            case 'dismiss-toast': {
+              var tid = target.getAttribute('data-id');
+              state.toasts = state.toasts.filter(function (t) {
+                return t.id !== tid;
+              });
+              renderToastsOnly();
+              break;
+            }
+          }
+        });
+
+        rootEl.addEventListener('input', function (e) {
+          if (e.target && e.target.id === 'search-input') {
+            state.searchQuery = e.target.value;
+            render(true);
+          }
+        });
+
+        rootEl.addEventListener('change', function (e) {
+          if (e.target && e.target.id === 'f-local-file' && state.formModal) {
+            syncFormFieldsFromDom();
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > MAX_LOCAL_FILE_BYTES) {
+              state.formModal.error =
+                'Tarayıcı depolama limiti nedeniyle yerel dosya boyutu en fazla 2 MB olabilir. Daha büyük dosyalar için Google Drive bağlantısı ekleyin.';
+              render();
+              return;
+            }
+            var reader = new FileReader();
+            reader.onload = function () {
+              if (typeof reader.result === 'string' && state.formModal) {
+                state.formModal.localFileName = file.name;
+                state.formModal.localFileMime = file.type || 'application/octet-stream';
+                state.formModal.localFileData = reader.result;
+                state.formModal.error = '';
+                render();
+              }
+            };
+            reader.onerror = function () {
+              if (state.formModal) {
+                state.formModal.error = 'Dosya okunurken bir hata oluştu.';
+                render();
+              }
+            };
+            reader.readAsDataURL(file);
+          }
+
+          if (e.target && e.target.id === 'backup-import-input') {
+            var impFile = e.target.files && e.target.files[0];
+            if (!impFile) return;
+            var impReader = new FileReader();
+            impReader.onload = function () {
+              try {
+                var parsed = JSON.parse(String(impReader.result || '[]'));
+                if (!Array.isArray(parsed)) throw new Error('Geçersiz yedek formatı.');
+                var valid = parsed.filter(function (it) {
+                  return it && typeof it.id === 'string' && typeof it.title === 'string';
+                });
+                if (valid.length === 0) throw new Error('Dosyada geçerli materyal bulunamadı.');
+                state.materials = MaterialRepository.importAll(valid);
+                state.drawerOpen = false;
+                render();
+                pushToast(valid.length + ' materyal yedekten başarıyla yüklendi.', 'success');
+              } catch (err) {
+                pushToast(
+                  err && err.message ? err.message : 'Yedek dosyası okunamadı.',
+                  'error'
+                );
+              }
+            };
+            impReader.readAsText(impFile);
+          }
+        });
+
+        rootEl.addEventListener('submit', function (e) {
+          if (e.target && e.target.id === 'login-form') {
+            e.preventDefault();
+            var uEl = document.getElementById('login-username');
+            var pEl = document.getElementById('login-password');
+            var rEl = document.getElementById('login-remember');
+            state.loginUsername = uEl ? uEl.value : '';
+            state.loginPassword = pEl ? pEl.value : '';
+            state.loginRemember = rEl ? rEl.checked : true;
+
+            var res = AuthService.login(
+              state.loginUsername,
+              state.loginPassword,
+              state.loginRemember
+            );
+            if (res.ok) {
+              state.session = res.session;
+              state.loginError = '';
+              state.materials = MaterialRepository.readAll();
+              render();
+              pushToast('Hoş geldiniz! Ders arşivi hazır.', 'success');
+            } else {
+              state.loginError = res.error;
+              render();
+            }
+          }
+
+          if (e.target && e.target.id === 'material-form' && state.formModal) {
+            e.preventDefault();
+            syncFormFieldsFromDom();
+            var f = state.formModal;
+            var title = f.title.trim();
+            var desc = f.description.trim();
+
+            if (title.length < 3) {
+              f.error = 'Materyal başlığı en az 3 karakter olmalıdır.';
+              render();
+              return;
+            }
+            if (desc.length < 5) {
+              f.error = 'Lütfen materyal hakkında kısa bir açıklama yazın.';
+              render();
+              return;
+            }
+
+            var finalUrl = '';
+            if (f.resourceType === 'local_file') {
+              if (!f.localFileData || !f.localFileName) {
+                f.error = 'Lütfen önizlemek için cihazınızdan bir dosya seçin.';
+                render();
+                return;
+              }
+            } else {
+              var sanitized = sanitizeExternalUrl(f.url);
+              if (!sanitized) {
+                f.error = 'Lütfen geçerli bir web veya Google Drive bağlantısı girin (https://...).';
+                render();
+                return;
+              }
+              finalUrl = sanitized;
+            }
+
+            var tags = [];
+            f.tagsText.split(',').forEach(function (part) {
+              var clean = part.trim().replace(/^#/, '');
+              if (clean && tags.indexOf(clean) === -1) tags.push(clean);
+            });
+
+            var payload = {
+              title: title,
+              category: f.category,
+              grade: f.grade,
+              description: desc,
+              resourceType: f.resourceType,
+              url: finalUrl,
+              localFileName: f.resourceType === 'local_file' ? f.localFileName : undefined,
+              localFileMime: f.resourceType === 'local_file' ? f.localFileMime : undefined,
+              localFileData: f.resourceType === 'local_file' ? f.localFileData : undefined,
+              tags: tags,
+              isPinned: !!f.isPinned,
+            };
+
+            try {
+              if (f.editingId) {
+                state.materials = MaterialRepository.update(f.editingId, payload);
+                state.formModal = null;
+                render();
+                pushToast('Materyal bilgileri güncellendi.', 'success');
+              } else {
+                state.materials = MaterialRepository.create(payload);
+                state.formModal = null;
+                render();
+                pushToast('Yeni materyal arşive eklendi.', 'success');
+              }
+            } catch (err) {
+              f.error = err && err.message ? err.message : 'Materyal kaydedilemedi.';
+              render();
+            }
+          }
+        });
+
+        window.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            if (
+              state.formModal ||
+              state.previewId ||
+              state.deleteId ||
+              state.resetConfirmOpen ||
+              state.drawerOpen
+            ) {
+              state.formModal = null;
+              state.previewId = null;
+              state.previewExpanded = false;
+              state.deleteId = null;
+              state.resetConfirmOpen = false;
+              state.drawerOpen = false;
+              render();
+            }
+          }
+        });
+
+        /* İlk çizim */
+        render();
+      })();
+    </script>
   </body>
 </html>
